@@ -140,7 +140,7 @@ This entity is currently not functional.
 
 The camera entity is only useful in cutscenes. It is used both to mark locations and possible camera configurations. This information is used by `cs_action_viewcamera` and `cs_action_movecamera` to manipulate the camera.
 
-For more information, see [Cutscenes][Cutscenes].
+For more information, see [[Cutscenes]].
 
 ## Platform Route
 	platformroute:

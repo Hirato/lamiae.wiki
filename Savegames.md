@@ -19,7 +19,7 @@ If these versions mismatch, the process aborts, an incompatible saveversion mean
 
 An incompatible game version means that the maker of the game has decided your savegame was from a version of the game that's simply far too buggy, and which he will not support by providing import scripts. Your game can still be loaded if you deign to fiddle with the compatversion for the respective game.
 
-For more information on the `import #` signals, see [Scripting][Scripting]
+For more information on the `import #` signals, see [[Scripting]]
 
 The principle error at this point is iteration, Lamiae doesn't do sanity checks, if the savegame says there's 2 million entities, it will read 2 million times... Unless an EoF token is encountered. An unexpected EoF results in instant termination of the loading process.
 
