@@ -13,6 +13,7 @@ All entities also have a quickedit menu you can access via F3 which will provide
 The PERIOD key is bound to `saycommand /entset (entget)` which allows for very quick and easy setting of all entity attributes, do be warned that this method like the above will set them for *ALL* entities in the selection!
 
 Another handy feature is `entloop`, If you have a bunch of entities selected and you only want to toy with one of their attributes, and not all of them, you can use entloop to cycle through them individually to make changes. Let's assuming you have hundreds of unique trees selected and you want to give each and everyone a random direction...
+
 	entloop [
 		entattr 0 (rnd 360)
 	]
@@ -139,7 +140,7 @@ This entity is currently not functional.
 
 The camera entity is only useful in cutscenes. It is used both to mark locations and possible camera configurations. This information is used by `cs_action_viewcamera` and `cs_action_movecamera` to manipulate the camera.
 
-For more information, see [Cutscenes].
+For more information, see [Cutscenes][Cutscenes].
 
 ## Platform Route
 	platformroute:

@@ -1,11 +1,11 @@
 This article is strictly for the configuration of the individual game components.
 
-For map configuration stuff, see [Map Configuration].
+For map configuration stuff, see [Map Configuration][Map Configuration].
 
 # Cutscenes
 These are located in `data/rpg/games/%GAMEDIR%/cutscenes`.
 
-As they are technically not part of game configuration, consult [Cutscenes] if you require more information.
+As they are technically not part of game configuration, consult [Cutscenes][Cutscenes] if you require more information.
 
 # Base
 

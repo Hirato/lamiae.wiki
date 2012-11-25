@@ -30,7 +30,7 @@ Cutscenes can be interrupted in several ways.
 3. The user invokes `cs_interrupt`
 
 # Entities
-See [Entities] for a full guide on the available entity types.
+See [Entities][Entities] for a full guide on the available entity types.
 
 	camera:
 		attr1: tag
@@ -269,7 +269,7 @@ The rotation transform rotates its contents by the specified amount in **degrees
 		ICOMMAND(cs_container_translate, "ffeie", (float *x, float *y, uint *c, int *d, uint *s),
 
 ## On-Screen Elements
-Like the [HUD] system, a 1600x1200 virtual screen is scaled to fit your viewport. The boundaries of which are then extended to cover the whole screen. These boundaries are available via the variables, hud_right and hud_bottom, the top left is the origin point, (0, 0).
+Like the [HUD][HUD] system, a 1600x1200 virtual screen is scaled to fit your viewport. The boundaries of which are then extended to cover the whole screen. These boundaries are available via the variables, hud_right and hud_bottom, the top left is the origin point, (0, 0).
 
 ### Text
 	struct text : action

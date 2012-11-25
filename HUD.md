@@ -1,4 +1,4 @@
-Lamiae offers a script hook for the HUD. It exposes a call named `r_hud [body]` which when executed, sets the body to the HUD. The body is evaluated every time the HUD is drawn (once a frame during normal gameplay). The elements accept colours, sizes, offsets, and miscellaneous other properties, and these are provided to them on the fly via [CubeScript].
+Lamiae offers a script hook for the HUD. It exposes a call named `r_hud [body]` which when executed, sets the body to the HUD. The body is evaluated every time the HUD is drawn (once a frame during normal gameplay). The elements accept colours, sizes, offsets, and miscellaneous other properties, and these are provided to them on the fly via [CubeScript][CubeScript].
 
 # On Making A Resolution Independent HUD
 Lamiae scales a virtual 1600x1200 screen into your chosen resolution. 1600x1200 was chosen so that designers could have a better sense of scale that they would otherwise have with a 0-1 floating point range.
@@ -13,7 +13,7 @@ Some common aspect ratios are listed below with their respective virtual resolut
 
 This virtual resolution will scale to **ANY** resolution given to it, allowing HUDs to be created that are truly resolution independent. And with the use of a virtual screen, this assures that the interface will always scale to fit the user's resolution and allow it to be both comfortable and usable.
 
-An identical system is used for the [Cutscenes] subsystem, although the below doesn't apply to it at all.
+An identical system is used for the [Cutscenes][Cutscenes] subsystem, although the below doesn't apply to it at all.
 
 # 'Hudlines'
 	prototype:
