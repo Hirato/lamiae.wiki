@@ -87,7 +87,7 @@ For example, let's say my savegame was made for revision 1 of the game, and it h
 
 If signals are the heart and soul of Lamiae's RPG scripting subsystem, then references are the vital organs thereof.
 
-Firstly, every reference is a list of 0 or more objects, and like loading models with multiple animations in the same file, `:` is used as the deliminator between the reference name and the index, ie `reference:id`. an easy way to write this in cubescript is as so, `[@[myref]:@id]`. If you desire to know how that works, consult [[CubeScript]].
+Firstly, every reference is a list of 0 or more objects, and like loading models with multiple animations in the same file, `:` is used as the deliminator between the reference name and the index, ie `reference:id`. If you're keeping the index and reference's name in cubescript variables, an easy way to write this is as follows, `[@[myref]:@id]`. If you desire to know how that works, consult lookups within [[CubeScript]].
 
 Some commands work on the whole list, but these are the exception and limited to the command used to manage the lists. Others will in the absence of an index, assuming you meant to specify `:0`, aka the first atom in the list.
 
@@ -128,7 +128,7 @@ Both `r_ref` and `r_local` work identically to the `local` keyword, which is to 
 		r_ref foo bar
 	]
 
-Invoking signals temporarily pushes the stack with the references "actor" and "self" put into the new level of the stack. And this introduces the novel idea of shadowing to the system. to demonstrate, the references marked with `--> ` will be the ones returned when they're searched for.
+Invoking signals temporarily pushes the stack with the references "actor" and "self" put into the new level of the stack. And this introduces the novel idea of shadowing to the system. to demonstrate with a diagram, the references marked with `--> ` will be the ones returned when they're searched for.
 
 	Stack 0:
 		--> player
@@ -157,6 +157,106 @@ The following are a list of references you should never set. This is currently n
 * trader
 
 ## Managing the reference list
+
+For managing and interacting with reference lists, the following commands are available to you. We'll go over them one by one in the following subsections. These are the general and definitive guide on managing the reference lists.
+
+	r_reftype ref
+	r_clearref (unimplemented)
+	r_ref {refname}
+	r_local {refname}
+	r_setref ref newdata
+	r_swapref first second
+	r_refexists {refname}
+	r_matchref first second
+	r_ref_len ref
+	r_ref_push ref extra
+	r_ref_sub first second
+	r_ref_remove ref index num
+
+There are a great many more commands which will set a reference list to
+
+### r_ref_type
+`r_ref_type` takes the name of a reference with an optional index, and returns the type of the reference stored at the index. Invalid references and indices will return T_INVALID without an error.
+
+### r_clearref (Unimplemented)
+`r_clearref` removes the topmost instances of all given references. Currently unimplemented due to lack of an immutable flag for reserved references.
+
+### r_ref and r_local
+
+`r_ref` and `r_local` were covered above. They take a list of reference names and declare them in the appropriate context.
+
+`r_ref` declares the reference in the global stack if it doesn't exist.
+
+`r_local` will create all given references in the topmost stack, and if they already exist, they will be emptied.
+
+### r_setref
+`r_setref` takes two reference lists, the first is the target reference and the second is the reference from which to source the new data. The presence of the index is important here and the rules are a bit tricky. For the sake of clarity we will refer to these two lists as `reflist` and `alias` respectively.
+
+The first case, both lists omit the index, what will happen is `reflist` will be cleared and its contents will be fully replaced with those from `alias`. If `alias` is an invalid reference, then `reflist` will be cleared.
+
+The second case, both include an index. The reference indicated by the `reflist`'s index will be replaced by the reference in `alias`'s given index. Essentially `reflist[refidx] = alias[aidx];`. `reflist` will be filled with `T_INVALID` references if the index is out of range so that it can fulfil the request. If the given index isn't inrange for `alias` then the given index is set to null for the `reflist`.
+
+The third case, `reflist` omits an index, but `alias` does not. `reflist` will be reduced to one element, that element will be what `alias` and its index pointed to.
+
+The fourth case is the most complex, the `reflist` has an index, but `alias` does not. What will happen is, `alias` in its entirety will replace the reference indicated by `reflist`'s index.
+
+	List 1                        List 2
+	0 --> 0xBABEBABE, T_CHAR      0 --> 0xDEADBEEF, T_INV
+	1 --> 0xDEADBABE, T_CHAR      1 --> 0xBEEFBEEF, T_ITEM
+	2 --> 0xCAFEBABE, T_CHAR
+
+	if we invoked r_setref List1:1 List2, we will end up with the following
+
+	List 1                        List 2
+	0 --> 0xBABEBABE, T_CHAR      0 --> 0xDEADBEEF, T_INV
+	1 --> 0xDEADBEEF, T_INV       1 --> 0xBEEFBEEF, T_ITEM
+	2 --> 0xBEEFBEEF, T_ITEM
+	3 --> 0xCAFEBABE, T_CHAR
+
+### r_swapref
+This swaps the contents of two given lists around. Both lists must be valid, but they may be empty.
+
+### r_refexists
+Takes a list of reference names. Returns 1 if it can find all of them, 0 otherwise.
+
+### r_matchref
+This checks to see if two given references are equal. They may have indexes, the rules for evaluating them if one list lacks a link gets a bit weird. Note that two invalid lists are considered to not match.
+
+If both references were given separators, the following process takes place...
+1. Lookup both indices,
+2. If both are invalid, return 1
+3. if one is invalid, return 0
+4. otherwise return their equivalence.
+
+If both lack separators, the following takes place...
+1. loop through the first list
+2. If the index is out of range of list two, or the two elements are equivalent, continue, otherwise abort and return 0
+3. return 1 if their lengths are equal
+4. otherwise return 0
+
+Otherwise the following happens
+1. if the index is invalid and the list has a length of 0, return 1
+2. if the index is valid and list has a length of 1, return their equivalence
+3. otherwise return 0
+
+### r_ref_len
+Returns the amount of items indexed by the reference list. An invalid reference will fallback to 0 without error.
+
+### r_ref_push
+Appends the second list onto the first list. The second list can specify a separator to only add a single element onto the end of the first.
+
+### r_ref_sub
+Removes all elements contained in the second which are also in the first list. If the two references are the same reference list, it is wiped.
+
+If a separator is provided for the second list, it will only remove the specified element, even if the two lists are equal.
+
+Both reference lists must be valid and contain at least 1 child, otherwise the process aborts.
+
+### r_ref_remove
+
+Takes 3 arguments, the reference list, the index to start at, and the amount of elements to remove. If an invalid index is specified, or of n will go past the end, it will trigger a warning.
+
+**At the very least, the very last element will always be removed.**
 
 # Dialogue
 
