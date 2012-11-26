@@ -173,7 +173,7 @@ For managing and interacting with reference lists, the following commands are av
 	r_ref_sub first second
 	r_ref_remove ref index num
 
-There are a great many more commands which will set a reference list to
+There are a great many more commands which will retrieve data and store it in a reference list, such as `r_setref_inv` which will basically store your whole inventory in a reference list. And there are others like `r_loop_ents` which will set push a temporary reference of a given name onto the stack and iterate through various values.
 
 ### r_ref_type
 `r_ref_type` takes the name of a reference with an optional index, and returns the type of the reference stored at the index. Invalid references and indices will return T_INVALID without an error.
