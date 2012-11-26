@@ -10,7 +10,7 @@ Cube 2 uses its own internal character set, which consists of 128 ASCII characte
 
 `outborder:[inborder]` The text is rendered as pure white, the border is drawn as black. The size is specified in pixels and outborder refers to the border around the glyph and inborder encroaches into the glyph itself. Unless you intend to take advantage of fontscale, we recommend the values `3:0`
 
-`pad` This is empty and unused pixels between characters. Due to the way bi/tri/whatever filtering works, **you will want this to be at least 2**, otherwise the characters may bleed into each other.
+`pad` This is empty and unused pixels between characters. Due to the way bi/tri/whatever filtering works, **you will want this to be at least 2**, otherwise the characters **will** bleed into each other.
 
 `offset` **(Unverified)** Applies vertical and horizontal offsets to each character, essentially moving them extra far horizontally and vertically when displayed
 
