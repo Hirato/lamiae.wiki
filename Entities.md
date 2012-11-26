@@ -134,7 +134,15 @@ Note that Gravity refers to ticks. lowers gravity levels like 1 or -1 will cause
 		attr5: Scale
 		attr6: Gravity
 
-Orientation is a value from 0-5, and it aligns the emission vector along an axis, going a certain direction from the entity.
+Orientation is a value from 0-5, and it aligns the emission vector along an axis, going a certain direction from the entity. The axis are as follows.
+
+	Orientation
+		0: +Z
+		1: +Y
+		2: +X
+		3: -Z
+		4: -Y
+		5: -X
 
 ### Explosion (5)
 	Types:
@@ -178,9 +186,9 @@ part_text_# is the name of an alias containing a text string. The string is not 
 		10: Lightning
 		11: Fireballs
 		12: Steam
-		13: Water
-		14: Snow
-		15: Leaves
+		13: Water (c)
+		14: Snow (c)
+		15: Leaves (c)
 
 	particles:
 		attr1: Type
@@ -193,9 +201,9 @@ part_text_# is the name of an alias containing a text string. The string is not 
 		attr8: Gravity
 
 #### Orientation
-Orientation types have the orientation/effect field set to something below 256. Much like the effects describes for types 3-4.
+Orientation types have the orientation/effect field set to something below 256. Much like the effects describes for types 3-4. Attributes 5 and 7 are unused for this type.
 
-Attributes 5 and 7 do not do anything for this type.
+Also note that with the exception of the Flare and Lightning particles, the fast majority of these are meant to be used as the other variant.
 
 #### Effect
 The effect types are available when attribute 2 is above 256. It is essentially done as a bitwise function against the number.
@@ -205,17 +213,21 @@ The number is first put through a bitwise-and with the value 31, the result of t
 	0  - 2  - Circles
 	3  - 5  - Cylinder
 	6  - 11 - Cone
-	12 - 14 - Plane
-	15 - 20 - Line
+	12 - 14 - Cubic Volume
+	15 - 20 - Planar Wall
 	21 - 23 - Sphere
 	24 - 26 - Flat Plane
 	27 - 31 - nil, stay in place.
 
 Some flags are also supported. These are governed by the bits for values 32, and 64.
 
-32: This flips the to and from positions, effectively causing the particles to travel the reverse of their route. (eg, inwards instead of outwards)
+`32:` This flips the to and from positions, effectively causing the particles to travel the reverse of their route. (eg, inwards instead of outwards)
 
-64: Turns on "taper" - This basically throttles particle emissions of distant entities rather than disabling them outright when the distance threshold is reached. Essentially letting them fade out instead of pop out.
+`64:` Turns on "taper" - This basically throttles particle emissions of distant entities rather than disabling them outright when the distance threshold is reached. Essentially letting them fade out instead of pop out.
+
+Also worth noting, negative fade time enables collision for the particles that support it. Supported particles are annotated with `(c)` above.
+
+Additionally, Flare/Lighting types interact really poorly with Velocity and Gravity, setting them is ill-advised in these circumstances, but looks really cool!
 
 ### Lens-Flare (32-35)
 	Types:
@@ -256,12 +268,16 @@ Lights and Spotlights are the only two entities that can be linked. The linking 
 		attr1: Yaw
 		attr2: Tag
 
+These serve as destination markers for the `r_teleport` command, for more information, see [[Scripting]].
+
 ## Jump pad
 	jumppad:
 		attr1: Z-vel
 		attr2: Y-vel
 		attr3: X-vel
 		attr4: Radius
+
+Multiply the given velocities by 10, and this is the velocity added to any entity that comes within its radius. There is a brief cooldown period to avoid rapid and deadly acceleration.
 
 ## Checkpoint (Unimplemented)
 This entity is currently not functional.
@@ -272,12 +288,14 @@ This entity is currently not functional.
 		attr2: Radius
 		attr3: Tag
 
-These can be used to spawn arbitrary game entities into the game world via the spawn commands.
+These can be used to spawn arbitrary game entities into the game world via the `r_spawn_*` family of commands. For more information, see [[Scripting]].
 
 ## Location
 	location:
 		attr1: Tag
 		attr2: Radius
+
+These entities serve as markers for the AI. For more information, see [[AI Directives]].
 
 ## Blip (Unimplemented)
 This entity is currently not functional.
@@ -297,10 +315,14 @@ For more information, see [[Cutscenes]].
 	platformroute:
 		attr1: Tag
 
+These entities serve as a destination marker for platforms. For more information, see [[Configuration]].
+
 ## Critter
 	critter:
 		attr1: Yaw
 		attr2: Index
+
+These entities serve as an initial spawn marker for critters. These are spawned only when the map is initialised. For more information, see [[Configuration]].
 
 ## Item
 	item:
@@ -308,22 +330,32 @@ For more information, see [[Cutscenes]].
 		attr2: Index
 		attr3: Quantity
 
+These entities serve as an initial spawn marker for items. The quantity can be overridden. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+
 ## Obstacle
 	obstacle:
 		attr1: Yaw
 		attr2: Index
+
+These entities serve as an initial spawn marker for obstacles. These are spawned only when the map is initialised. For more information, see [[Configuration]].
 
 ## Container
 	container:
 		attr1: Yaw
 		attr2: Index
 
+These entities serve as an initial spawn marker for containers. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+
 ## Platform
 	platform:
 		attr1: Yaw
 		attr2: Index
 
+These entities serve as an initial spawn marker for platforms. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+
 ## Trigger
 	trigger:
 		attr1: Yaw
 		attr2: Index
+
+These entities serve as an initial spawn marker for triggers. These are spawned only when the map is initialised. For more information, see [[Configuration]].
