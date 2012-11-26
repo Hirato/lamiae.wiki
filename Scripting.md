@@ -76,7 +76,7 @@ This can also be used to execute level up schemata, like those found in Arcanum.
 
 ### interact
 
-### Import \#
+### Import \# #
 This is a signal send to each and every map in turn when you load an old savegme from a previous game version. The purpose of this is to allow the game's maker to update the world state to let older savegames function, or to retroactively correct bugs and oddities.
 
 \# refers to the gameversion that is being imported to the next revision.
