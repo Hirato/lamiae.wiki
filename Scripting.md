@@ -160,18 +160,18 @@ The following are a list of references you should never set. This is currently n
 
 For managing and interacting with reference lists, the following commands are available to you. We'll go over them one by one in the following subsections. These are the general and definitive guide on managing the reference lists.
 
-	r_reftype ref
+	r_reftype refname
 	r_clearref (unimplemented)
 	r_ref {refname}
 	r_local {refname}
-	r_setref ref newdata
+	r_setref refname newdata
 	r_swapref first second
 	r_refexists {refname}
 	r_matchref first second
-	r_ref_len ref
-	r_ref_push ref extra
+	r_ref_len refname
+	r_ref_push refname extra
 	r_ref_sub first second
-	r_ref_remove ref index num
+	r_ref_remove refname index num
 
 There are a great many more commands which will retrieve data and store it in a reference list, such as `r_setref_inv` which will basically store your whole inventory in a reference list. And there are others like `r_loop_ents` which will set push a temporary reference of a given name onto the stack and iterate through various values.
 
