@@ -223,18 +223,21 @@ Takes a list of reference names. Returns 1 if it can find all of them, 0 otherwi
 This checks to see if two given references are equal. They may have indexes, the rules for evaluating them if one list lacks a link gets a bit weird. Note that two invalid lists are considered to not match.
 
 If both references were given separators, the following process takes place...
+
 1. Lookup both indices,
 2. If both are invalid, return 1
 3. if one is invalid, return 0
 4. otherwise return their equivalence.
 
 If both lack separators, the following takes place...
+
 1. loop through the first list
 2. If the index is out of range of list two, or the two elements are equivalent, continue, otherwise abort and return 0
 3. return 1 if their lengths are equal
 4. otherwise return 0
 
 Otherwise the following happens
+
 1. if the index is invalid and the list has a length of 0, return 1
 2. if the index is valid and list has a length of 1, return their equivalence
 3. otherwise return 0
