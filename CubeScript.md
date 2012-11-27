@@ -138,7 +138,7 @@ As a general rule, if you're scripting something with deferred execution that de
 	]
 	myalias 1 2 3 4
 
-The macro token also has one final and very useful purpose, getting the whitespace in the code re-evaluated. Let's take the command, `getcampos` for example, it takes no no arguments and returns a list of 3 elements, such as `100 200 -300`, which is a lateral representation of the camera's coordinates at the time. If I want to call this against myalias as defined above, ie `myalias (getcampos)`, this would be passed in as a single argument, and in the case of the previous, print the result on only 1 line.
+The macro token also has one final and very useful purpose, getting the whitespace in the code re-evaluated. Let's take the command, `getcampos` for example, it takes no arguments and returns a list of 3 elements, such as `100 200 -300`, which is a lateral representation of the camera's coordinates at the time. If I want to call this against myalias as defined above, ie `myalias (getcampos)`, this would be passed in as a single argument, and in the case of the previous, print the result on only 1 line.
 
 This is incidentally why macro use is often surrounded by a `[]` block, to avoid this effect and keep it as a singular unit. If I wanted to have the output of `getcampos` parsed as 3 discrete arguments, I can write my invocation of myalias, or another command like `at` (say, if I wanted to get the Y or Z coordinate), as follows.
 
@@ -160,7 +160,7 @@ As previously mentioned, all commands and operators use prefix notation, with th
 ### Lazy Evaluation
 You can find more background about how this works in the Blocks section further below.
 
-The short of it is, `()` blocks are executed on the spot, and the `&&` and `||` operators take a list of script blocks, which they execute in order from left to write. Let's take a look at the following piece of code, and see how it is evaluated.
+The short of it is, `()` blocks are executed on the spot, and the `&&` and `||` operators take a list of script blocks, which they execute in order from left to right. Let's take a look at the following piece of code, and see how it is evaluated.
 
 	foo = 20
 	bar = 50
