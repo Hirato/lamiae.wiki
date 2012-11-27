@@ -20,7 +20,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 
 The iteration of Cubescript shipped with Lamiae included a bytecode compiler, which grants is a great many additional features and enhanced flexibility, as well as a significant bonus to speed.
 
-Everything in CubeScript is accessible as a string, and conversion between forms is done implicitly without raising any errors. If for example you needed a number and you passed the string `"bob"`, you will get the number 0. The bytecode compiler optimises out superfluous conversions.
+Everything in CubeScript is accessible as a string, and conversion between forms is done implicitly without raising any errors. If for example you needed a number and you passed the string `"bob"`, you will get the number 0. The bytecode compiler optimises out superfluous conversions, if it's stored internally as an integer, it won't do any conversions if an integer is requested.
 
 CubeScript draws heavy influences from LISP, and inherits many features, including one absolutely killer feature, the ability for code to generate code.
 
@@ -184,10 +184,10 @@ Essentially, when using `()` blocks for your comparisons, each and every compari
 		echo pass!
 	]
 
-Because of how the [] blocks work, that will literally be executed as is. With the above example, it will see that `[= $foo $bar]` is false, aka 0, and terminate there without evaluating the other two conditions.
+Because of how the `[]` blocks work, that will literally be executed as is. With the above example, it will see that `[= $foo $bar]` is false, aka 0, and terminate there without evaluating the other two conditions.
 
 
-Now, if you wanted to turn lazy evaluation up to 11, you can use another esoteric feature available in CubeScript; The last statement of a block is responsible for the return value. Take our example for instance, `baz` isn't needed until the second comparison is done, so we can defer its creation/initialisation until then.
+Now, if you wanted to turn lazy evaluation up to 11, you can use another esoteric feature available in CubeScript. The last statement of a block is responsible for the return value. Take our example for instance, `baz` isn't needed until the second comparison is done, so we can defer its creation/initialisation until then.
 
 To do this, we'd write it as follows, with the initialisation of the variable inside the block. We can put either the comparison last, or use the `result` command to explicitly set the result. We will do the former for simplicity's sake.
 
@@ -198,6 +198,45 @@ To do this, we'd write it as follows, with the initialisation of the variable in
 	]
 
 ## Strings
+
+Strings are basically just a collection of characters, and always surrounded by `""` characters when whitespace is involved. Strings are a special context as it literally reads text verbatim until the terminating `"` character. A newline also terminates the string context. Unlike Bash and other shell languages, which can have substitutions in string literals, CubeScript does not support such a feature, strings are WYSIWYG, with the exception of escaped characters...
+
+To add an escaped character, you enter `^` and then enter the character you want escaped. It will then add the next character, even a linefeed (\n), onto the end of the string as is. There are a few special cases and they are summarised in the list below.
+
+	// ^<newline> allows the sentence to stretch over multiple lines
+	string1 = "this is a string^
+	over multiple lines"
+
+	// ^t inserts a tabulator character
+	string2 = "My^tstring"
+
+	// ^n inserts a linefeed character, aka a newline.
+	string3 = "My string^nuses^n3 lines."
+
+	// ^" allows you to insert a literal " character into the string
+	string4 = "This is my ^"string^""
+
+	// ^^ inserts a ^ character into the string
+	string5 = "This string contains the character, ^^."
+
+	// ^f# inserts a format token
+	string6 = "^f0This string is coloured green"
+
+
+There are various tokens that can be given to `^f#`, the most common ranges from 0-7, or uses the letter, `r`, or `s`. They're listed as follows, also note that Lamiae supports 24 additional colours. These can be accessed by a capital letter, such as 'A' or 'G', the ones listed here are supported by all cube 2 derivatives.
+
+* `s` pushes the current colour onto the colour stack
+* `r` pops the colour stack, restoring the previous colour
+* `0` Colours the coming text green
+* `1` Colours the coming text blue
+* `2` Colours the coming text yellow
+* `3` Colours the coming text red
+* `4` Colours the coming text grey
+* `5` Colours the coming text magenta
+* `6` Colours the coming text orange
+* `7` Colours the coming text white
+
+Anything else will restore the default colour.
 
 ## Blocks
 
