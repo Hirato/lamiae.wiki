@@ -6,6 +6,8 @@ Lamiae inherits the scripting language as defined in cube 2, known as CubeScript
 
 Whilst indenting doesn't matter to the parser, we would strongly advise using tabulators set to jumps of 4 spaces or higher.
 
+If you're unfamiliar with CubeScript, I would also advise you to read this article a few times. Things do not progress from the most to least simple, though attempts were made to order them as such.
+
 # Syntax Highlighting
 A syntax highlighter is a really useful tool when writing code, and there are a few publically available for CubeScript.
 
@@ -23,6 +25,7 @@ Everything in CubeScript is accessible as a string, and conversion between forms
 CubeScript draws heavy influences from LISP, and inherits many features, including one absolutely killer feature, the ability for code to generate code.
 
 Just so we have a typical hello world sample...
+
 	echo Hello World!
 
 ## Comments
@@ -37,7 +40,7 @@ With CubeScript that takes the form `//text here`, anything following two slashe
 
 Aliases are essentially user defined variables and macros. These store intermediaries. While all CubeScript idents have a stack, aliases are the only type whose stack is pushed and popped during use.
 
-This may very well go over your head, but this is mentioned first up since it is a very important aspect of cubescript and will likely be the basis of just about everything you do with it.
+This may very well go over your head, but this is mentioned first up since it is a very important aspect of CubeScript and will likely be the basis of just about everything you do with it.
 
 Aliases can be defined and set through several ways. **Firstly** there is the command `alias alias [body]` which defines an alias named after the first param and gives it the value given by the second param.
 
@@ -65,15 +68,96 @@ Anything except a number can be set to an alias, so you could set the most crazy
 				echo "stuff"
 			]
 
-This alias's name contains new lines and whitespace and is completely legal within cubescript
+This alias's name contains new lines and whitespace and is completely legal within cubescript, it will be read as `my^n^talias^n^t^t"`. See the Strings section for move information of what that means.
+
+### Lookups
+
+There are two ways to do look ups, the first is through the use of the `$` character, and the second through the use of the `@` character. The `@` character has rather complex and intricate rules, you may be better off familiarising yourself with the other aspects of CubeScript (Blocks especially) before trying to familiarise yourself with that.
+
+The most basic and primitive form of the `$` based lookup is as described in the `push` example above. You simply prefix the name of an alias with the `$` character. You can also prefix it with multiple `$` characters to do recursive lookups.
+
+	printvar = [
+		echo The value of (escape $arg1) is: $$arg1
+	]
+	myalias = 10;
+	printvar myalias
+
+Also of special note here, when an alias is called as a user created command, the arguments it is called with are named `arg1`, `arg2`, `arg3`, etc, up to `arg24`. In the example above, printvar is called with the single parameter `myalias`, this is in turn aliased to `arg1`. We do a lookup of `$arg1` which returns the value `myalias` before passing it to the `escape` command, which will return `"myalias"`. We then print the value, the order is literally as follows `$$arg1` --> `$myalias` --> `10
+
+The name of the alias can also be generated via commands inside `()` blocks, or inside `[]` blocks through use of the `@` macro token. Let's say I want to loop through several named tokens with a predictable pattern, such as `arg1`, and company above. We can use some sort of iterator and generate the names on the fly. The smaller, and faster `@` version is shown further below. Also see Iterators below for a more thorough explanation of them.
+
+	myalias = [
+		loop i $numargs [
+			echo $(concatword arg (+ $i 1))
+		]
+	]
+	myalias 1 2 3 4
+
+`numargs` is a reserved alias which documents the amount of arguments given to an invocation of an alias.
+
+You can also specify string literals to lookup, for more information on the makeup of strings, consult Strings further below. This is written in the format, `$"myalias"` to lookup the alias, myalias. This has the unique feature of allowing double slashes, eg `$"//not a comment"` will literally lookup the alias "//not a comment".
+
+
+`@` is a macro token, and is one of CubeScript's many very Lispy features. It is very useful for generating code... from code. It works on the principles of substitution and nesting (see Blocks). `@` tokens can also be multiplied to raise the level of nesting at which substitution will take place, only `[]` blocks raise the nesting level. It is an error to have more `@` tokens than there are nesting levels.
+
+`@` quite literally substitutes its contents into what you're calling, and with enough nesting of the tokens, you can even have the result be permanent
+
+	myalias = 10
+	foo = [
+		echo @myalias
+	]
+	myalias = 5; foo
+
+The above for example permanently substitutes 10 into foo, running foo will always echo 10 onto the screen, despite changing it to 5 immediately after. This is a very useful feature, as it allows you to add in persisting data where it might change, for example, the `sleep` command, the contents of its body argument are very much based on the state of the game upon its time of execution.
+
+	//Every iteration here will print either 9 or 10, provided i hasn't changed in the interim.
+	loop i 10 [
+		sleep (* $i 100) [
+			echo $i
+		]
+	]
+
+	//This one will behave as expected, and print 0, 1, 2...
+	loop i 10 [
+		sleep (* $i 100) [
+			echo @i
+		]
+	]
+
+As a general rule, if you're scripting something with deferred execution that depends heavily in the context its run in, use `@` to substitute the values.
+
+`@` can also be used for concatenation, the parser isn't too discriminatory with where you put them, as long as there is enough nesting for all the tokens. Take the above example using `$` to lookup the aliases, `arg1`, `arg2`, etc, in order. We can rewrite this in CubeScript by using blocks and the substitution powers of `@`. As a side effect, code is generally much shorter and somewhat faster through the use of `@` over calling `concatword`, whether one or the other is more readable is up to you.
+
+	myalias = [
+		loop i $numargs [
+			// these two are equivalent.
+			// echo $(concatword arg (+ $i 1))
+			echo $[arg@(+ $i 1)]
+		]
+	]
+	myalias 1 2 3 4
+
+The macro token also has one final and very useful purpose, getting the whitespace in the code re-evaluated. Let's take the command, `getcampos` for example, it takes no no arguments and returns a list of 3 elements, such as `100 200 -300`, which is a lateral representation of the camera's coordinates at the time. If I want to call this against myalias as defined above, ie `myalias (getcampos)`, this would be passed in as a single argument, and in the case of the previous, print the result on only 1 line.
+
+This is incidentally why macro use is often surrounded by a `[]` block, to avoid this effect and keep it as a singular unit. If I wanted to have the output of `getcampos` parsed as 3 discrete arguments, I can write my invocation of myalias, or another command like `at` (say, if I wanted to get the Y or Z coordinate), as follows.
+
+	do [
+		myalias @(getcampos)
+	]
+
+`do` is a command which executes what is given, verbatim. In this case it is used to give this snippet enough nesting to work.
 
 ## Commands/Operators
 
 As previously mentioned, all commands and operators use prefix notation, with the exception of '=' in the context of `myalias = stuff`.
 
-## Branching
 
 ## Iteration
+
+## Branching
+
+### Lazy Evaluation
+You can find more background about how this works in the Blocks section further below.
 
 ## Strings
 
