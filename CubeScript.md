@@ -42,11 +42,11 @@ Aliases are essentially user defined variables and macros. These store intermedi
 
 This may very well go over your head, but this is mentioned first up since it is a very important aspect of CubeScript and will likely be the basis of just about everything you do with it.
 
-Aliases can be defined and set through several ways. **Firstly** there is the command `alias alias [body]` which defines an alias named after the first param and gives it the value given by the second param.
+Aliases can be defined and set through several ways. **Firstly** there is the command `alias name [body]` which defines an alias named after the first param and gives it the value given by the second param.
 
 	alias myalias 5
 
-The **second** method is a unique feature, the one and only existing infix operator in CubeScript, all other commands and operators use prefix notation. This invocation is of the form `alias = body` and for all intents and purposes, this is equivalent to `alias alias [body]`.
+The **second** method is a unique feature, the one and only existing infix operator in CubeScript, all other commands and operators use prefix notation. This invocation is of the form `name = body` and for all intents and purposes, this is equivalent to `alias name [body]`.
 
 	myalias = [echo "poodles"]
 
@@ -82,7 +82,7 @@ The most basic and primitive form of the `$` based lookup is as described in the
 	myalias = 10;
 	printvar myalias
 
-Also of special note here, when an alias is called as a user created command, the arguments it is called with are named `arg1`, `arg2`, `arg3`, etc, up to `arg24`. In the example above, printvar is called with the single parameter `myalias`, this is in turn aliased to `arg1`. We do a lookup of `$arg1` which returns the value `myalias` before passing it to the `escape` command, which will return `"myalias"`. We then print the value, the order is literally as follows `$$arg1` --> `$myalias` --> `10
+Also of special note here, when an alias is called as a user created command, the arguments it is called with are named `arg1`, `arg2`, `arg3`, etc, up to `arg24`. In the example above, printvar is called with the single parameter `myalias`, this is in turn aliased to `arg1`. We do a lookup of `$arg1` which returns the value `myalias` before passing it to the `escape` command, which will return `"myalias"`. We then print the value, the order is literally as follows `$$arg1` --> `$myalias` --> `10`
 
 The name of the alias can also be generated via commands inside `()` blocks, or inside `[]` blocks through use of the `@` macro token. Let's say I want to loop through several named tokens with a predictable pattern, such as `arg1`, and company above. We can use some sort of iterator and generate the names on the fly. The smaller, and faster `@` version is shown further below. Also see Iterators below for a more thorough explanation of them.
 
@@ -97,6 +97,7 @@ The name of the alias can also be generated via commands inside `()` blocks, or 
 
 You can also specify string literals to lookup, for more information on the makeup of strings, consult Strings further below. This is written in the format, `$"myalias"` to lookup the alias, myalias. This has the unique feature of allowing double slashes, eg `$"//not a comment"` will literally lookup the alias "//not a comment".
 
+**If you're new to CubeScript, the rest of this section will likely fly over your head.** It's advisable that you familiarise yourself with the other parts of CubeScript before venturing forth.
 
 `@` is a macro token, and is one of CubeScript's many very Lispy features. It is very useful for generating code... from code. It works on the principles of substitution and nesting (see Blocks). `@` tokens can also be multiplied to raise the level of nesting at which substitution will take place, only `[]` blocks raise the nesting level. It is an error to have more `@` tokens than there are nesting levels.
 
@@ -158,6 +159,43 @@ As previously mentioned, all commands and operators use prefix notation, with th
 
 ### Lazy Evaluation
 You can find more background about how this works in the Blocks section further below.
+
+The short of it is, `()` blocks are executed on the spot, and the `&&` and `||` operators take a list of script blocks, which they execute in order from left to write. Let's take a look at the following piece of code, and see how it is evaluated.
+
+	foo = 20
+	bar = 50
+	baz = 35
+	if (&& (= $foo $bar) (< $foo $baz) (!= $bar $baz)) [
+		echo pass!
+	]
+
+	// Because of how the () blocks work...
+	// (&& (= $foo $bar) (< $foo $baz) (!= $bar $baz))
+	// will be interpreted as...
+	// (&& 0 1 1)
+
+
+Essentially, when using `()` blocks for your comparisons, each and every comparison will always be done with the results substituted in. So if you had comparisons you only want done under certain conditions, you could put them inside a `[]` block, like so.
+
+	foo = 20
+	bar = 50
+	baz = 35
+	if (&& [= $foo $bar] [< $foo $baz] [!= $bar $baz]) [
+		echo pass!
+	]
+
+Because of how the [] blocks work, that will literally be executed as is. With the above example, it will see that `[= $foo $bar]` is false, aka 0, and terminate there without evaluating the other two conditions.
+
+
+Now, if you wanted to turn lazy evaluation up to 11, you can use another esoteric feature available in CubeScript; The last statement of a block is responsible for the return value. Take our example for instance, `baz` isn't needed until the second comparison is done, so we can defer its creation/initialisation until then.
+
+To do this, we'd write it as follows, with the initialisation of the variable inside the block. We can put either the comparison last, or use the `result` command to explicitly set the result. We will do the former for simplicity's sake.
+
+	foo = 20
+	bar = 50
+	if (&& [= $foo $bar] [baz = 35; < $foo $baz] [!= $bar $baz]) [
+		echo pass!
+	]
 
 ## Strings
 
