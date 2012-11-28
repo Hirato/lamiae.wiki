@@ -34,7 +34,8 @@ The most important feature of any language is to know how to add empty statement
 With CubeScript that takes the form `//text here`, anything following two slashes is a comment and this makes the parser skip towards the next line, there is no means of continuing the line, such as C++ allows with `// text here \<newline>more text`
 
 	//This is a comment
-	//This is discarded and completely unused
+	//This is discarded and completely unused "^
+	echo "This is not a comment."
 
 ## Aliases
 
@@ -154,6 +155,127 @@ As previously mentioned, all commands and operators use prefix notation, with th
 
 
 ## Iteration
+
+Loops are available through several commands. As CubeScript has some of its roots from Lisp, it lends itself to iteration through recursion without these commands.
+
+There are several loops available, you have basic ones like `loop` and `while`, and you have more esoteric ones like `loopfiles` which bring up a list of matching filenames and directories which are iterated over. Those defined for the RPG scripting subsystems work identically.
+
+	A list of iterator commands
+
+	loop id num [body]
+	while [cond] [body]
+	loopwhile id num [cond] [body]
+	loopconcat id num [body]
+	loopconcatword id num [body]
+	looplist id $list [body]
+	loopfiles id directory extension [body]
+
+### loop
+
+This is the most simple loop available, it iterates from 0 to n-1, where n is the number of iterations specified. The given id has a stack pushed onto it and containers the value of the iterator. Whatever changes you make to the ident will be undone come the next iteration, therefor the loop can not be exited early, for that see loopwhile.
+
+Let's consider a basic loop from 0 to 100, and combine it with some of the arithmetic magic we've learnt in the previous page...
+
+	loop i 100 [
+		echo (- 99 $i) more iterations to go
+	]
+
+### while
+
+This is the second primitive loop command, the gotcha here is that you better make sure you pass it a block of code for the condition, and not a pre-evaluated block of code. Let's consider an example to better explain it.
+
+	tmp = 5
+	while (!= $tmp 0) [ tmp = (- $tmp 1); echo $tmp ]
+
+The above is an example of the infamous infinite loop. You can consult the Blocks section for more details on why, but basically `(!= $tmp 0)` is substitute in, and since it was true, the while loop will always be true, in spite of the fact that its body changes the value of tmp into something that would eventually evaluate to false, if the condition were ever reevaluated, which it is not. **This is a very common pitfall when using the while loop, so you should make sure to watch out!** The above rewritten to work correctly would look like this.
+
+	tmp = 5
+	while [!= $tmp 0] [ tmp = (- $tmp 1); echo $tmp ]
+
+This will print 4, 3, 2, 1 and 0, at which the condition becomes false and the loop exits.
+
+### loopwhile
+
+loopwhile is a combination of the above two loops, it end the loop when either **a)** the iterator reaches the limit, or **b)** the condition becomes false. Aptly, we will use a combination of the above two loops to demonstrate.
+
+	tmp = 5
+	loopwhile i 100 [ != $tmp 0 ] [
+		tmp = (- $tmp 1)
+		echo (- $99 $i) more loops to go?
+	]
+
+This is the **ONLY** loop which can be terminated early.
+
+### loopconcat and loopconcatword
+
+`loopconcatword` is basically the exact same as `loopconcat`, with the exception that `loopconcat` adds a space between list items. Essentially `loopconcat`'s purpose is to generate a list, the body generates a string which is then appending onto the end of a string, which it returns once it's done looping. Let's say we wanted it to calculate all the squareroots of the numbers 1 through 10, we can write the following.
+
+	//1.0 1.414214 1.732051 2.0 2.236068 2.44949 2.645751 2.828427 3.0 3.162278
+	echo the squareroots of the numbers 1-10 are: (loopconcat i 10 [
+		sqrt (+ $i 1)
+	])
+
+	// alternative version using pretty list with more presentable output.
+	// 1.0, 1.414214, 1.732051, 2.0, 2.236068, 2.44949, 2.645751, 2.828427, 3.0, and 3.162278
+
+	echo the squareroots of the numbers 1-10 are: (prettylist (loopconcat i 10 [
+		sqrt (+ $i 1)
+	]) and)
+
+As mentioned, `loopconcatword` works identically, except for the fact that whitespace is not implicitly added between elements. You will need to manage them and you are solely responsible for it.
+
+### looplist
+
+This command takes an id and a list, and iterates through the list by setting the id to each list item in turn. This is much faster than using a traditional loop and dereferencing the list, but you will also lack access to an iterator. Technically it would be cheaper to maintain a separate iterator via this mechanism if you required one, as you wouldn't need to pass and parse a large list every time.
+
+	"my list" = [
+		zero one two three four five size seven eight nine
+		ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
+	]
+	loop item $[my list] [
+		echo $item
+	]
+
+
+	//For the sake of argument, the exact same is done with a traditional loop.
+	loop i (listlen "my list") [
+		//this `at` by the way, is the bottleneck
+		echo (at $[my list] $i)
+	]
+
+For more information on handling lists, see the List Management section.
+
+### loopfiles
+
+loopfiles takes a directory path and filters files by extension. If the extension is omitted, all files are listed **WITH** their extensions.
+
+Let's try a simple example. We will print the names of each and every map available.
+
+	// packages/maps is the official map directory, and .ogz the file extension.
+	loopfiles filename packages/maps ogz [
+		echo The map (escape $filename) is available
+	]
+
+#### Caveat: Bugs for Windows
+
+Let's say for example, you looked for files like `*.cfg` and in the directory data, and that 'data' had the following items.
+
+	item.cfg
+	item.cfg~
+	defaults.cfg
+	packages.cfg
+	packages.cfg~
+
+Using `loopfiles f data cfg [ echo $f ]` will produce the following output, provided it's sorted.
+
+	item
+	item.
+	defaults
+	packages
+	packages.
+
+The short of it is, make sure to remove backup files!
+
 
 ## Branching
 
