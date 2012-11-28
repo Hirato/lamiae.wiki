@@ -30,6 +30,9 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 * [Command Prototypes](#prototypes)
 
 
+***
+
+
 <div id="overview" />
 # An Overview of Cubescript
 
