@@ -16,7 +16,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 2. **TextMate, NotePad++, and SublimeText** users can get one from <https://github.com/srbs/cubescript-syntax-highlighting>
 
 
-<div class="class="gollum-markdown-content readability-sidebar">
+<div align="center"><table><tr><td>
 * [Overview](#overview)
 	* [Comments](#comments)
 	* [Aliases](#aliases)
@@ -28,7 +28,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 	* [Blocks](#blocks)
 	* [List Management](#lists)
 * [Command Prototypes](#prototypes)
-</div>
+</td></table></div>
 
 
 <div id="overview" />
