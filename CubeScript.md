@@ -254,8 +254,93 @@ Of course, you can also mix the two forms if you needed to have something always
 
 ### Getting Past The Word Limit
 
-The word limit of 25 can be pretty suffocating.
+The word limit of 25 can be pretty suffocating. But there are always of getting around it.
 
+The first, which is also the quickest and simplest, is simply to not bother with the branching commands, and instead rely on the code generation facilities of CubeScript. Of course, this works best if you're using a simple and predictable pattern, and this is actually used a few times within Lamiae's code.
+
+1. Universal Delta
+2. Hover scrolling actions for entities
+3. Quick edit menus for entities
+4. lower left editmode helper for entities.
+
+Let's look at Universal Delta works, it's one of the easier samples to show an example of.
+
+	universaldelta = [
+		[delta_@(? $editing edit game)_@[modifier]] $arg1
+	]
+
+Basically it generates a simple alias, which is then executed with an argument, this is either 1 or -1 depending on which way you scrolled your wheel. We can see here that the name of the alias called by universal delta will always start with `delta_`, this will be followed by either `edit` or `game` depending on whether or not we're in editmode, and after this a modifier value is appended. This modifier value is set by various keys. For example, `1` when held changes the modifier to 11, and `G` changes it to 1.
+
+	delta_edit_1 = [ nodebug [ gridpower (+ $arg1 $gridpower) ] ]
+	delta_edit_2 = [ editfacewentpush $arg1 0 ] // push face/corners selected
+	delta_edit_3 = [ editfacewentpush $arg1 2 ] // push corner pointed at by cursor
+	delta_edit_4 = [ editrotate $arg1 ] // rotate 90 degrees
+	delta_edit_5 = [ entproperty 0 $arg1 ]  // and the others
+	delta_edit_6 = [ edittex $arg1 ] // change textures
+	delta_edit_9 = [ selectbrush $arg1 ] // change heightmap brushes
+	delta_edit_10 = [ entautoview $arg1 ]
+	delta_edit_11 = [ entproperty 0 (* $arg1 $multiplier) ]
+	delta_edit_12 = [ entproperty 1 (* $arg1 $multiplier) ]
+	delta_edit_13 = [ entproperty 2 (* $arg1 $multiplier) ]
+	delta_edit_14 = [ entproperty 3 (* $arg1 $multiplier) ]
+	delta_edit_15 = [ entproperty 4 (* $arg1 $multiplier) ]
+	delta_edit_16 = [ entproperty 5 (* $arg1 $multiplier) ]
+	delta_edit_17 = [ entproperty 6 (* $arg1 $multiplier) ]
+	delta_edit_18 = [ entproperty 7 (* $arg1 $multiplier) ]
+
+And depending on the value of `modifier` it can execute any one of those. you can also employ other methods, but **all** of these are slower and not as easy to follow.
+
+
+For example, I could take the above and arrange them in a list, look up the appropriate list entry and execute it. like so... With such a list, it is generally bad form to use the `arg#` family of aliases.
+
+	delta_edit = [
+		[ nodebug [ gridpower (+ $arg1 $gridpower) ] ]
+		[ editfacewentpush $arg1 0 ]
+		[ editfacewentpush $arg1 2 ]
+		....
+	]
+
+	universaldelta = [
+		(at (? $editing $delta_edit $delta_game) $modifier) $arg1
+	]
+
+You can even create a table of condition/body pairs, and execute these by passing it to a parser of your own making. The example table below just contains random gibberish. Basically you're making an inefficient version of cond.
+
+	mytable = [
+		[
+			[ < $arg1 5 ]
+			[ echo I can count this many ]
+		]
+		[
+			[ < $arg1 15 ]
+			[ echo limerick ]
+		]
+		[
+			[ < $arg1 50 ]
+			[ echo John the elderly ]
+		]
+		[
+			[ 1 ]
+			[ echo This table is a massive potato ]
+		]
+	]
+
+	parser = [
+		local done
+		done = 0
+		loopwhile i (listlen $$arg1) [ ! $done ] [
+			local conditional body
+			conditional = (at $$arg1 $i 0)
+			body = (at $$arg1 $i 1)
+
+			if (conditional @(loopconcat j (- $numargs 1) [ escape $[arg@(+ $j 2)] ])) [
+				done = 1
+				body @(loopconcat j (- $numargs 1) [ escape $[arg@(+ $j 2)] ])
+			]
+		]
+	]
+
+	parser mytable 10
 
 ## Strings
 
