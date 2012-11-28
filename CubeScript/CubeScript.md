@@ -16,6 +16,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 2. **TextMate, NotePad++, and SublimeText** users can get one from <https://github.com/srbs/cubescript-syntax-highlighting>
 
 
+<div id="overview" />
 # An Overview of Cubescript
 
 The iteration of Cubescript shipped with Lamiae included a bytecode compiler, which grants is a great many additional features and enhanced flexibility, as well as a significant bonus to speed.
@@ -28,6 +29,7 @@ Just so we have a typical hello world sample...
 
 	echo Hello World!
 
+<div id="comments" />
 ## Comments
 
 The most important feature of any language is to know how to add empty statements that don't do anything.
@@ -37,6 +39,7 @@ With CubeScript that takes the form `//text here`, anything following two slashe
 	//This is discarded and completely unused "^
 	echo "This is not a comment."
 
+<div id="aliases" />
 ## Aliases
 
 Aliases are essentially user defined variables and macros. These store intermediaries. While all CubeScript idents have a stack, aliases are the only type whose stack is pushed and popped during use.
@@ -71,6 +74,7 @@ Anything except a number can be set to an alias, so you could set the most crazy
 
 This alias's name contains new lines and whitespace and is completely legal within cubescript, it will be read as `my^n^talias^n^t^t"`. See the Strings section for move information of what that means.
 
+<div id="lookups" />
 ### Lookups
 
 There are two ways to do look ups, the first is through the use of the `$` character, and the second through the use of the `@` character. The `@` character has rather complex and intricate rules, you may be better off familiarising yourself with the other aspects of CubeScript (Blocks especially) before trying to familiarise yourself with that.
@@ -149,11 +153,12 @@ This is incidentally why macro use is often surrounded by a `[]` block, to avoid
 
 `do` is a command which executes what is given, verbatim. In this case it is used to give this snippet enough nesting to work.
 
+<div id="commands" />
 ## Commands/Operators
 
 As previously mentioned, all commands and operators use prefix notation, with the exception of '=' in the context of `myalias = stuff`.
 
-
+<div id="iteration" />
 ## Iteration
 
 Loops are available through several commands. As CubeScript has some of its roots from Lisp, it lends itself to iteration through recursion without these commands.
@@ -256,27 +261,7 @@ Let's try a simple example. We will print the names of each and every map availa
 		echo The map (escape $filename) is available
 	]
 
-#### Caveat: Bugs for Windows
-
-Let's say for example, you looked for files like `*.cfg` and in the directory data, and that 'data' had the following items.
-
-	item.cfg
-	item.cfg~
-	defaults.cfg
-	packages.cfg
-	packages.cfg~
-
-Using `loopfiles f data cfg [ echo $f ]` will produce the following output, provided it's sorted.
-
-	item
-	item.
-	defaults
-	packages
-	packages.
-
-The short of it is, make sure to remove backup files!
-
-
+<div id="branching" />
 ## Branching
 
 The first and most commonly used branching operation in cubescript is `if`. This command takes 3 arguments, the truth value, and what it does it true, and when false. The first first value looks for a non-zero number. Note strings are generally considered true, unless the string is empty. Otherwise if the string can be converted to a number, that value is used to determine truth.
@@ -464,6 +449,7 @@ You can even create a table of condition/body pairs, and execute these by passin
 
 	parser mytable 10
 
+<div id="strings" />
 ## Strings
 
 Strings are basically just a collection of characters, and always surrounded by `""` characters when whitespace is involved. Strings are a special context as it literally reads text verbatim until the terminating `"` character. A newline also terminates the string context. Unlike Bash and other shell languages, which can have substitutions in string literals, CubeScript does not support such a feature, strings are WYSIWYG, with the exception of escaped characters...
@@ -505,6 +491,7 @@ There are various tokens that can be given to `^f#`, the most common ranges from
 
 Anything else will restore the default colour.
 
+<div id="blocks" />
 ## Blocks
 
 There are two types of blocks in CubeScript, ones denoted by `[]` and ones denoted by `()`. We'll start with the specifics of the latter as the basics are easier to understand.
@@ -602,8 +589,9 @@ The final feature of the `[]` blocks is also one of its more useful ones. There 
 	]
 	echo $myalias
 
-
+<div id="lists" />
 ## List management
 
+<div id="prototypes" />
 # Reading command prototypes
 As the documentation is woefully incomplete, you may be required to consult the actual source code from time to time. This little section is here to help you read and understand the command prototypes scattered throughout the code.
