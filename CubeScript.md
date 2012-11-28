@@ -304,7 +304,7 @@ For example, I could take the above and arrange them in a list, look up the appr
 		(at (? $editing $delta_edit $delta_game) $modifier) $arg1
 	]
 
-You can even create a table of condition/body pairs, and execute these by passing it to a parser of your own making. The example table below just contains random gibberish. Basically you're making an inefficient version of cond.
+You can even create a table of condition/body pairs, and execute these by passing it to a parser of your own making. The example table below just contains random gibberish. Basically you're making an inefficient version of cond with CubeScript's code generation capabilities.
 
 	mytable = [
 		[
@@ -335,7 +335,7 @@ You can even create a table of condition/body pairs, and execute these by passin
 
 			if (conditional @(loopconcat j (- $numargs 1) [ escape $[arg@(+ $j 2)] ])) [
 				done = 1
-				body @(loopconcat j (- $numargs 1) [ escape $[arg@(+ $j 2)] ])
+				body @@(loopconcat j (- $numargs 1) [ escape $[arg@(+ $j 2)] ])
 			]
 		]
 	]
