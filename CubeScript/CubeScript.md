@@ -28,6 +28,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 	* [Blocks](#blocks)
 	* [List Management](#lists)
 * [Command Prototypes](#prototypes)
+* [[Command Reference]]
 
 
 ***
@@ -276,12 +277,13 @@ Let's say we declared our alias to take 4 arguments in the order of a, b, c, and
 
 Congrats, you've made your own function for calculate the coordinates of a parabolic function!
 
-The word limit does beat some more talking about too. There is a limit of 25 words per statement, and the command itself uses the first. There are some commands, like `echo` and `concat` which take input as is without a single given to how many words there is, these commands also preserve spaces between words, a fact we make free use of in here.
+The word limit does bear some more talking about too. There is a limit of 25 words per statement, and the command itself uses the first. There are some commands, like `echo` and `concat` which take input as is without a single care given to how many words there is, these commands also preserve spaces between words, a fact we make free use of in here.
 
 Then there are others which are sensitive to the limit, if the limit is reached, all the remaining words are concatenated into one final, giant word. You can parse this easily enough with the `at` command, but detecting a case in which this happens is somewhat difficult, what if the last argument were the actual, final argument, and a list at the same time?
 
 Nearly all built in commands take up to 8 or so arguments, some can take a variable number up to 24, its these that may cause trouble with an unsuspecting word limit. You'd almost never need this many, but if you do, there are ways to get around it, and it's usually a sign that you need to rethink your code.
 
+Now that you know the basics of executing commands, you can find a list of generic CubeScript commands in the [[Command Reference]]. Also consult the [[Scripting]] page for the RPG subsystem's.
 
 <div id="iteration" />
 ## Iteration
@@ -616,6 +618,20 @@ There are various tokens that can be given to `^f#`, the most common ranges from
 
 Anything else will restore the default colour.
 
+### Fiddling with Strings
+
+	concat
+	concatword
+	escape
+	unescape
+	substr
+
+
+	strreplace
+	strlen
+
+
+
 <div id="blocks" />
 ## Blocks
 
@@ -716,6 +732,143 @@ The final feature of the `[]` blocks is also one of its more useful ones. There 
 
 <div id="lists" />
 ## List management
+
+Lists are CubeScript's innate means of storing collections of elements. As you can store even additional lists in the list, recursing as deep as you wish, it's quite accurate to compare these to the lists in LISP. The basic form of a list is an alias with one more more elements in it. Yes, even `a = 5` is a list of one element.
+
+	list = [
+		one	two three
+		four five six
+	]
+
+	// You can even nest them.
+
+	nestedlist = [
+		[one-one one-two one-three]
+		[two-one two-two two-three]
+		three
+		[
+			four-one
+			[ four-two-one four-two-two ]
+		]
+	]
+
+The most important thing to know is how to actually make use of segments of the lists. The principle command for this is `at`, of course, if you're iterating through the list, it would be much more efficient to use `looplist`. The length of a list can be queried with `listlen`
+
+`at` is defined with the syntax `at $list {$idx}`, using recursive at calls is equivalent to giving the initial invocation additional arguments. In other words, `at (at $nestedlist 1) 2` is equivalent to `at $nestedlist 1 2`.
+
+	loop i (listlen $nestedlist) [
+		echo (at $nestedlist $i)
+		loop j (at $nestedlist $i) [
+			echo (at $nestedlist $i $j)
+		]
+	]
+
+	//the exact same done with looplist
+
+	looplist item $nestedlist [
+		echo $item
+		looplist item $item [
+			echo $item
+		]
+	]
+
+Now that we've managed that, the second most important thing when it comes to lists is to add more stuff. This is traditionally done via the commands `concat` and `concatword`, though anything will do provided they can bring two or more blocks of text together; the original list and whatever you're adding. Even lookups can be used for this end.
+
+	//appending the traditional way
+	list1 = (concat $list seven eight nine)
+	list2 = (concatword $list seven eight nine)
+	list3 = [ @list seven eight nine ]
+
+Now, some of you will notice I used the word "append" there, and be asking "how do I insert items at position n instead." In the past this laborious, you had to make a new list with the first n elements, add your new stuff, then add the rest of the list onto it, this process was slow and error prone. but the `listsplice` command has since appeared.
+
+`listsplice` takes either 3 or 4 arguments. if a 4th is given, this will truncate the list to that many items. The form of listsplice is `listsplice $oldlist $newitems skip [count]`. A omitted skip value, aka 0, will result in the the equivalent of `concat seven eight nine $list`. Let's have a quick play with it.
+
+	list = [
+		one	two three four five
+		six seven eight nine ten
+	]
+
+	//let's add nine and three quarters to the list after 9 and before 10
+	list = (listsplice $list 9.75 9)
+
+Next up on the topic of lists is finding elements in them. Unless you'd like to manually go through them with iteration and loops, you have two commands available depending on your needs.
+
+The first, and simplest, is the command `indexof`, which takes two commands, the list, and the exact **full** name of the element you're searching for.
+
+The second command for finding things in the list is the command listfind, this takes three arguments, an id, the list, and the body for a comparison. This comparison should return a true value to indicate the element has been found so that the search may terminate. You're allowed a lot more freedom than with indexof, indexof could be defined quite easily in CubeScript, `indexof = [ listfind i $arg1 [ =s $i $arg2 ]]`.
+
+Both of these return the index of the element, provided it has been found. Otherwise it returns an invalid index, specifically -1, therefore you would use `>= (listfind ...) 0` to determine if the search was successful. Let's use these commands to search for some things in the previous lists.
+
+	list = [
+		one	two three
+		four five six
+	]
+
+	ind = (indexof $list "five");
+	echo The position of "five" is $ind
+
+
+	ind = (listfind l $list [
+		strstr $l ee
+	]
+	if (>= $ind 0) [
+		echo (escape (at $list $ind)) is the first element with two e characters in a row
+	] [
+		echo "There are no elements with two e characters in a row
+	]
+
+Moving on, we now find ourselves at the need to delete items form the list. Unfortunately the facilities to so are rather limited. For more reliable results, you are best of creating a new lists without the undesired entries. For everything else, there is `listdel`, which uses the same semantics as `indexof` but is wholly indiscriminate.
+
+Like `indexof` it wants an exact and absolute match for the entry you're removing, but it will remove **all** instances of that entry. Let's assume we had a list of 1's and 0's in a completely random order. Using listdel to remove one of them (so we can change one of them or something), will therefore remove all the 1's, or all the 0's.
+
+	matrix = [
+		1 0 1 0 1
+		0 1 0 0 1
+		1 0 1 1 1
+		1 1 1 0 1
+		0 0 0 1 0
+	]
+	echo (listdel $matrix 1)
+
+	// 0 0
+	// 0 0 0
+	// 0
+	// 0
+	// 0 0 0 0
+
+As for making a new list without certain elements, you don't have to iterate through the whole list, there is a much more efficient way of doing that, there is a command name `sublist`. Taking 3 arguments, it cuts out a section of a list, so effectively we're cutting out all the unwanted bits, provided you only want certain indices removes.
+
+	// The thing to note here, is that we want to cut the first list from
+	// 0...index and the second from index+1 onwards, so if we know where the
+	// element is, we can remove it, no problem!
+
+	list = [
+		one	two three THREE
+		four five six
+	]
+
+	echo (concat (sublist $list 0 3) (sublist $list 4))
+
+There is one final item to cover on the subject of lists, and that is sorting them. It should be noted that there is almost never any use for this. The usefulness of this is pretty much limited to sorting an inventory automatically, or if you were doing a multiplayer game, ordering the scoreboard. The command `sortlist` is available, which is a CubeScript hook against an internal implementation of quicksort.
+
+The command takes 4 arguments, like so `sortlist $list left right [body]`. left and right refer to the name of aliases that the routine will be using to compare list elements for sorting. Naturally, this means the body field is used to define a comparison function using the aliases you gave it for left and right. Let's consider the following example.
+
+	// we have constructed a list of fragmented sentences.
+	list = [
+		"a sentence"
+		"a sentence contains multiple"
+		"a sentence contains multiple words and punctuation marks"
+		"a sentence contains"
+		"a sentence contains multiple words and"
+		"a sentence contains multiple words"
+		"a sentence contains multiple words and punctuation"
+		"a"
+	]
+
+	// We wanted a word pyramid so we are sorting by string length
+	echo (sortlist $list a b [< (strlen $a) (strlen $b) ])
+
+Congrats, you now have a left-leaning pyramid and know all the basics of handling lists in CubeScript!
 
 <div id="prototypes" />
 # Reading command prototypes
