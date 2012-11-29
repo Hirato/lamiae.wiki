@@ -15,7 +15,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 	users of 4.9.3 or earlier can navigate to `Settings --> Configure Kate --> Open/Save --> Modes/Filetypes --> Download Highlight Files` to get updated highlighter files, including one for CubeScript
 2. **TextMate, NotePad++, and SublimeText** users can get one from <https://github.com/srbs/cubescript-syntax-highlighting>
 
-
+<div id="toc" />
 # Table of Contents
 * [Overview](#overview)
 	* [Comments](#comments)
@@ -71,7 +71,7 @@ The **second** method is a unique feature, the one and only existing infix opera
 
 	myalias = [echo "poodles"]
 
-Aliases can also be defined through the `push` and `local` commands, but this is more a side effect of their behaviour, `local` will be discussed later in the Blocks section.
+Aliases can also be defined through the `push` and `local` commands, but this is more a side effect of their behaviour, `local` will be discussed later in the [Blocks](#blocks) section.
 
 push is of the form `push id value [body]` and pushes a value onto the alias's stack, which is used during the execution of the body. It pops the stack immediately afterwards, returning it to its previous value.
 
@@ -89,12 +89,12 @@ Anything except a number can be set to an alias, so you could set the most crazy
 				echo "stuff"
 			]
 
-This alias's name contains new lines and whitespace and is completely legal within cubescript, it will be read as `my^n^talias^n^t^t"`. See the Strings section for move information of what that means.
+This alias's name contains new lines and whitespace and is completely legal within cubescript, it will be read as `my^n^talias^n^t^t"`. See the [Strings](#strings) section for move information of what that means.
 
 <div id="lookups" />
 ### Lookups
 
-There are two ways to do look ups, the first is through the use of the `$` character, and the second through the use of the `@` character. The `@` character has rather complex and intricate rules, you may be better off familiarising yourself with the other aspects of CubeScript (Blocks especially) before trying to familiarise yourself with that.
+There are two ways to do look ups, the first is through the use of the `$` character, and the second through the use of the `@` character. The `@` character has rather complex and intricate rules, you may be better off familiarising yourself with the other aspects of CubeScript ([Blocks](#blocks) especially) before trying to familiarise yourself with that.
 
 The most basic and primitive form of the `$` based lookup is as described in the `push` example above. You simply prefix the name of an alias with the `$` character. You can also prefix it with multiple `$` characters to do recursive lookups.
 
@@ -121,7 +121,7 @@ You can also specify string literals to lookup, for more information on the make
 
 **If you're new to CubeScript, the rest of this section will likely fly over your head.** It's advisable that you familiarise yourself with the other parts of CubeScript before venturing forth.
 
-`@` is a macro token, and is one of CubeScript's many very Lispy features. It is very useful for generating code... from code. It works on the principles of substitution and nesting (see Blocks). `@` tokens can also be multiplied to raise the level of nesting at which substitution will take place, only `[]` blocks raise the nesting level. It is an error to have more `@` tokens than there are nesting levels.
+`@` is a macro token, and is one of CubeScript's many very Lispy features. It is very useful for generating code... from code. It works on the principles of substitution and nesting (see [Blocks](#blocks)). `@` tokens can also be multiplied to raise the level of nesting at which substitution will take place, only `[]` blocks raise the nesting level. It is an error to have more `@` tokens than there are nesting levels.
 
 `@` quite literally substitutes its contents into what you're calling, and with enough nesting of the tokens, you can even have the result be permanent
 
@@ -209,7 +209,7 @@ This is the second primitive loop command, the gotcha here is that you better ma
 	tmp = 5
 	while (!= $tmp 0) [ tmp = (- $tmp 1); echo $tmp ]
 
-The above is an example of the infamous infinite loop. You can consult the Blocks section for more details on why, but basically `(!= $tmp 0)` is substitute in, and since it was true, the while loop will always be true, in spite of the fact that its body changes the value of tmp into something that would eventually evaluate to false, if the condition were ever reevaluated, which it is not. **This is a very common pitfall when using the while loop, so you should make sure to watch out!** The above rewritten to work correctly would look like this.
+The above is an example of the infamous infinite loop. You can consult the [Blocks](#blocks) section for more details on why, but basically `(!= $tmp 0)` is substitute in, and since it was true, the while loop will always be true, in spite of the fact that its body changes the value of tmp into something that would eventually evaluate to false, if the condition were ever reevaluated, which it is not. **This is a very common pitfall when using the while loop, so you should make sure to watch out!** The above rewritten to work correctly would look like this.
 
 	tmp = 5
 	while [!= $tmp 0] [ tmp = (- $tmp 1); echo $tmp ]
@@ -265,7 +265,7 @@ This command takes an id and a list, and iterates through the list by setting th
 		echo (at $[my list] $i)
 	]
 
-For more information on handling lists, see the List Management section.
+For more information on handling lists, see the [List Management](#lists) section.
 
 ### loopfiles
 
@@ -334,7 +334,7 @@ The third most commonly used is the `cond` statement. It takes two pairs of scri
 	]
 
 ### Lazy Evaluation
-You can find more background about how this works in the Blocks section further below.
+You can find more background about how this works in the [Blocks](#blocks) section further below.
 
 The short of it is, `()` blocks are executed on the spot, and the `&&` and `||` operators take a list of script blocks, which they execute in order from left to right. Let's take a look at the following piece of code, and see how it is evaluated.
 
