@@ -1,6 +1,6 @@
 Lamiae inherits the scripting language as defined in cube 2, known as CubeScript. There are two very important things to note before getting started.
 
-**Firstly**, Cubescript is incompatible with static word wrapping, a newline, as well as a `;` character denotes the end of a statement.
+**Firstly**, CubeScript is incompatible with static word wrapping, a newline, as well as a `;` character denotes the end of a statement. So if you use static word wrapping, **turn it off** or configure your editor to only break after the characters, `[`, `(`, and `;`. Free reign is permitted during comments.
 
 **Secondly**, your editor should be configured to open blocks via the characters, `[]()` on the **same** line. New lines are bad as they will terminate the statement and parse the contents of the brackets as a separate statement.
 
@@ -9,11 +9,11 @@ Whilst indenting doesn't matter to the parser, we would strongly advise using ta
 If you're unfamiliar with CubeScript, I would also advise you to read this article a few times. Things do not progress from the most to least simple, though attempts were made to order them as such.
 
 # Syntax Highlighting
-A syntax highlighter is a really useful tool when writing code, and there are a few publically available for CubeScript.
+A syntax highlighter is a really useful tool when writing code, and there are a few publicly available for CubeScript.
 
-1. Kate from KDE 4.10.x or newer.
-	users of 4.9.3 or earlier can navigate to `Settings --> Configure Kate --> Open/Save --> Modes/Filetypes --> Download Highlight Files` to get updated highlighter files, including one for CubeScript
-2. **TextMate, NotePad++, and SublimeText** users can get one from <https://github.com/srbs/cubescript-syntax-highlighting>
+1. Kate from KDE 4.10.x or newer ships with one.
+	* Users of 4.9.3 or earlier can navigate to `Settings --> Configure Kate --> Open/Save --> Modes/Filetypes --> Download Highlight Files` to get updated highlighter files, including one for CubeScript
+2. **TextMate, NotePad++, and SublimeText** users can get one from <https://github.com/srbs/CubeScript-syntax-highlighting>
 
 <div id="toc" />
 # Table of Contents
@@ -34,9 +34,9 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 
 
 <div id="overview" />
-# An Overview of Cubescript
+# An Overview of CubeScript
 
-The iteration of Cubescript shipped with Lamiae included a bytecode compiler, which grants is a great many additional features and enhanced flexibility, as well as a significant bonus to speed.
+The iteration of CubeScript shipped with Lamiae included a bytecode compiler, which grants is a great many additional features and enhanced flexibility, as well as a significant bonus to speed.
 
 Everything in CubeScript is accessible as a string, and conversion between forms is done implicitly without raising any errors. If for example you needed a number and you passed the string `"bob"`, you will get the number 0. The bytecode compiler optimises out superfluous conversions, if it's stored internally as an integer, it won't do any conversions if an integer is requested.
 
@@ -89,7 +89,7 @@ Anything except a number can be set to an alias, so you could set the most crazy
 				echo "stuff"
 			]
 
-This alias's name contains new lines and whitespace and is completely legal within cubescript, it will be read as `my^n^talias^n^t^t"`. See the [Strings](#strings) section for move information of what that means.
+This alias's name contains new lines and whitespace and is completely legal within CubeScript, it will be read as `my^n^talias^n^t^t"`. See the [Strings](#strings) section for move information of what that means.
 
 <div id="lookups" />
 ### Lookups
@@ -173,7 +173,115 @@ This is incidentally why macro use is often surrounded by a `[]` block, to avoid
 <div id="commands" />
 ## Commands/Operators
 
-As previously mentioned, all commands and operators use prefix notation, with the exception of '=' in the context of `myalias = stuff`.
+With the exception of the infix `=` operator used to declare aliases, everything in CubeScript is a command and is called as such. Even operators like `+` or `-` are commands, alternatively it can be said that they are *prefix operators*. We have already mentioned and used several commands up above, like `echo`, `alias` and `do`. Essentially everything takes the following form.
+
+	command arg1 arg2 arg3 arg4 arg5 ... arg24
+
+You may have noticed that I stopped that at arg24 instead of argn, that's because CubeScript has a limit of 25 words per statement, the command is the first and this leaves room for 24 arguments. There are ways to get past it, but that's an advanced topic.
+
+Not all commands return values, not all commands print stuff to screen, and not all of them take input either, and the user is able to use aliases to define their own. Let's first start with operators, below you'll find a list of available mathematical operations and an example of their use
+
+	// Integer Arithmetic
+	+        (+ 1 2 3 4)   ==> 10
+	-        (- 12 8 2)    ==> 2
+	*        (* 12 12)     ==> 144
+	div      (div 6 5)     ==> 1
+	mod      (mod 5 3)     ==> 2
+	abs      (abs -35)     ==> 35
+	min      (min 10 5 -1) ==> -1
+	max      (max 10 5 -1) ==> 10
+
+	// Bit-wise Arithmetic
+	^        (^ 7 15) ==> 8
+	&        (& 7 15) ==> 7
+	|        (| 7 15) ==> 15
+
+	//note, -1 is used to keep these simple.
+	~        (~ -2)      ==> 1
+	^~       (^~ -1 7)   ==> 7
+	&~       (&~ 0xFF 7) ==> 248
+	|~       (|~ 15 -1)  ==> 15
+	<<       (<< 16 4)   ==> 256
+	>>       (>> 256 4)  ==> 16
+
+	// Logical Operations
+	!        (! 4)            ==> 0
+	&&       (&& 1 1 1 1 1 0) ==> 0
+	||       (|| 0 0 0 0 0 1) ==> 1
+
+	// Logical Integer Operations
+	=        (= 5 5.12345) ==> 1   //a reminder that these are for integers
+	!=       (!= 4 5)      ==> 1
+	<        (< 10 4)      ==> 0
+	>        (> 10 4)      ==> 1
+	<=       (<= 11 10)    ==> 0
+	>=       (>= 11 11)    ==> 1
+
+	// Floating Point Arithmetic
+	+f       (+f 2.5 3 2)             ==> 5.7
+	-f       (-f 6 .66)               ==> 5.34
+	*f       (*f 6 6)                 ==> 36
+	divf     (divf 6 5)               ==> 1.2
+	modf     (modf 2.5 2)             ==> .5
+	absf     (absf -3.141)            ==> 3.141
+	minf     (minf -3.1 -3.14 -3.141) ==> -3.141
+	maxf     (maxf -3.1 -3.14 -3.141) ==> -3.1
+
+	// Logical Floating Point Operations
+	=f       (=f 2.5 2)    ==> 0
+	!=f      (!=f 2.5 2)   ==> 1
+	<f       (<f 3 3.5)    ==> 1
+	>f       (>f 3 3.5)    ==> 0
+	<=f      (<=f 2.5 2.5) ==> 1
+	>=f      (>=f 2.5 5)   ==> 0
+
+	// Floating Point Operations
+	sin      (sin 90)     ==> 1
+	cos      (cos 90)     ==> 0
+	tan      (tan 45)     ==> 1
+	asin     (asin 1)     ==> 90
+	acos     (acos 0)     ==> 90
+	atan     (atan 1)     ==> 45
+	sqrt     (sqrt 9)     ==> 3
+	pow      (pow 3 2)    ==> 9
+	loge     (loge 2.818) ==> about 1
+	log2     (log2 2)     ==> 1
+	log10    (log10 10)   ==> 1
+	exp      (exp 1)      ==> about 2.818
+
+	// String comparisons
+	=s       (=s "bob" "susie")  ==> 0
+	!=s      (!=s "bob" "susie") ==> 1
+	<s       (<s "bob" "susie")  ==> 1
+	>s       (>s "bob" "susie")  ==> 0
+	<=s      (<=s "bob" "susie") ==> 1
+	>=s      (>=s "bob" "susie") ==> 0
+
+With that, you've been introduced to all of the available operators and mathematical functions. It's all well and good that you know 3 and 2 can be added together by `+ 3 2`, but what if you wanted to do something a bit more complex like `3 * 2 + 5 * 5`. We're skipping ahead here, but you would put these inside their own `()` blocks. For that example, we would have `3 * 2` and `5 * 5` in their own blocks, with the two contained in another block that adds the two together. CubeScript has no knowledge of operator precedence, and that is irrelevant considering how it works.
+
+	// 3 * 2 + 5 * 5 as written in CubeScript whilst respecting BIMDAS
+	echo (+ (* 3 2) (* 5 5))
+
+How about we put some of the magic we've learnt in the last section to use as well. We as users can define our own commands via aliases. What if we wanted to write a command to evaluate a parabolic function of the form `y = ax^2 + bx + c`. For clarity's sake, let us first rewrite this without substituting in the lookups.
+
+	y = (+f (*f a (pow x 2)) (*f b x) c)
+
+Let's say we declared our alias to take 4 arguments in the order of a, b, c, and x. We would use $arg1, $arg2, $arg3 and $arg4 to refer to these respectively. For clarity, we will print them as well. Also note that `=` must be the second word of a statement for it to be considered as an infix operator.
+
+	parabola = [
+		echo a = $arg1 b = $arg2 c = $arg3 x = $arg4
+		echo y = (+f (*f $arg1 (pow $arg4 2)) (*f $arg2 $arg4) $arg3)
+	]
+	parabola 2 2 3 4
+
+Congrats, you've made your own function for calculate the coordinates of a parabolic function!
+
+The word limit does beat some more talking about too. There is a limit of 25 words per statement, and the command itself uses the first. There are some commands, like `echo` and `concat` which take input as is without a single given to how many words there is, these commands also preserve spaces between words, a fact we make free use of in here.
+
+Then there are others which are sensitive to the limit, if the limit is reached, all the remaining words are concatenated into one final, giant word. You can parse this easily enough with the `at` command, but detecting a case in which this happens is somewhat difficult, what if the last argument were the actual, final argument, and a list at the same time?
+
+Nearly all built in commands take up to 8 or so arguments, some can take a variable number up to 24, its these that may cause trouble with an unsuspecting word limit. You'd almost never need this many, but if you do, there are ways to get around it, and it's usually a sign that you need to rethink your code.
+
 
 <div id="iteration" />
 ## Iteration
@@ -281,7 +389,7 @@ Let's try a simple example. We will print the names of each and every map availa
 <div id="branching" />
 ## Branching
 
-The first and most commonly used branching operation in cubescript is `if`. This command takes 3 arguments, the truth value, and what it does it true, and when false. The first first value looks for a non-zero number. Note strings are generally considered true, unless the string is empty. Otherwise if the string can be converted to a number, that value is used to determine truth.
+The first and most commonly used branching operation in CubeScript is `if`. This command takes 3 arguments, the truth value, and what it does it true, and when false. The first first value looks for a non-zero number. Note strings are generally considered true, unless the string is empty. Otherwise if the string can be converted to a number, that value is used to determine truth.
 
 	// if trueval [true body] [false body]
 
@@ -378,7 +486,7 @@ Of course, you can also mix the two forms if you needed to have something always
 
 ### Getting Past The Word Limit
 
-The word limit of 25 can be pretty suffocating. But there are always of getting around it.
+The word limit of 25 can be pretty suffocating. But there are always of getting around it. You should note that reaching this limit is bad form, and is a sign that you should probably rethink your code.
 
 The first, which is also the quickest and simplest, is simply to not bother with the branching commands, and instead rely on the code generation facilities of CubeScript. Of course, this works best if you're using a simple and predictable pattern, and this is actually used a few times within Lamiae's code.
 
@@ -517,7 +625,7 @@ Both these types permit nesting and can be nested inside the other, keep in mind
 
 Also note that the final statement in a block determines its return value, or result, and that it is impossible for a block to cease execution early. Once a block started execution, it will execute right until the end, CubeScript has no commands which are functionally equivalent to the `break` and `continue` of most imperative  programming languages.
 
-Another very important feature to take note of, the last statement on a block determines its return value. Both of these block types allow multiple statements. And that it is impossible in cubescript to terminate a block early.
+Another very important feature to take note of, the last statement on a block determines its return value. Both of these block types allow multiple statements. And that it is impossible in CubeScript to terminate a block early.
 
 The first unique feature of the `()` brackets is that they are executed as soon as the statement they are part of is executed, and their results are substituted in before execution of the statement itself takes place.
 
