@@ -1,4 +1,5 @@
 Lamiae uses a relatively generic system for defining cutscenes. There are **three** very important things to note when cutscenes are active.
+
 1. The player can be controlled via AI directives
 2. The commands mainly manipulate the camera
 3. The regular HUD is not drawn, the cutscene subsystem has its own with its own rules.
