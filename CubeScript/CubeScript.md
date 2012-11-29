@@ -620,17 +620,68 @@ Anything else will restore the default colour.
 
 ### Fiddling with Strings
 
-	concat
-	concatword
-	escape
-	unescape
-	substr
+Strings can be toyed with in various ways, this section will explore some of the more common commands.
+
+	concat C
+	concatword {word}
+	format "format" sub1 sub2 sub3 ...
+	escape str
+	unescape str
+	strstr str pattern
+	strreplace str oldval newval
+	strlen str
+	substr str skip [count]
 
 
-	strreplace
-	strlen
+#### concat and concatword
 
+`concat` and `concatword` are probably the easiest way to add onto strings, and we've used these quite heavily throughout the examples on this page.
 
+`concat` essentially takes a long string of text and returns these, evaluated, and with spaces included. `concatword` does likewise, but operates on the individual words, rendering it unable to preserve the whitespace.
+
+	echo (concat one two)
+	echo (concatword one two three)
+
+#### format
+
+`format` is one of the most widely used commands to format text. It works on the basis of a pattern, with which it substitutes the given argument. The tokens the pattern matches are defined by `%n`, where n is a number between 1-9. The values to substitute are passed as extra arguments.
+
+	fox = "quick brown fox"
+	dog = "lazy dog"
+
+	echo (format "the %1 jumped over the %2." $fox $dog)
+
+#### escape and unescape
+
+Basically two commands that undoes the other. The `escape` command is the only way in which to escape strings to work flawlessly in all cases. Especially if you intend to later add it to a list. One level of `unescape` is usually performced implicitly as needed, so you may not need to ever worry about that.
+
+	echo (escape rftvcygs"sdfj" )
+	// "rftvcygs^"sdfj^""
+
+#### strstr
+
+`strstr` works exactly as its C coounterpart does, only here it returns the index instead of a pointer, and matches NULL with -1. It takes a string and a pattern (aka needle) and returns a value >= 0 if it's found.
+
+#### strreplace
+
+This command works exactly as advertised. It takes a string, takes a pattern that matches an existing value in the string, and replaces it with the new one. It does so for every matching instance in the original string
+
+	// the usage of %str% is just to make the substitution blatantly obvious.
+	echo (strreplace "%str% and something %str%" "%str%" "%str% potatoes")
+
+	// to demonstrate there's no recursion.
+	// "%str% potatoes and something %str% potatoes"
+
+#### strlen
+
+Works exactly like its C counterpart, returns the length of a given string.
+
+#### substr
+
+`substr` cuts out a segment of a string. It takes a string, the character to start from, and how many to go for. In the absence of a count it goes until it reaches the end.
+
+	str = "ashkdSome String65646"
+	echo (substr $str 5 (strlen "Some String"))
 
 <div id="blocks" />
 ## Blocks
@@ -733,7 +784,7 @@ The final feature of the `[]` blocks is also one of its more useful ones. There 
 <div id="lists" />
 ## List management
 
-Lists are CubeScript's innate means of storing collections of elements. As you can store even additional lists in the list, recursing as deep as you wish, it's quite accurate to compare these to the lists in LISP. The basic form of a list is an alias with one more more elements in it. Yes, even `a = 5` is a list of one element.
+Lists are CubeScript's innate means of storing collections of elements. As you can store even additional lists in the list, recursing as deep as you wish, it's quite accurate to compare these to the lists in LISP. The basic form of a list is an alias with one more more elements in it. Yes, even `a = 5` is a list of one element, and even `b = "this is totally a string"` is a list of 5 elements.
 
 	list = [
 		one	two three
