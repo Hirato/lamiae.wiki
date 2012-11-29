@@ -24,11 +24,14 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 	* [Commands](#commands)
 	* [Iteration](#iteration)
 	* [Branching](#branching)
+		* [Lazy Evaluation (Advanced)](#lazy-eval)
+		* [Bypassing the word Limit (Advanced)](#bypass-word)
 	* [Strings](#strings)
 	* [Blocks](#blocks)
 	* [List Management](#lists)
 * [Command Prototypes](#prototypes)
-* [[Command Reference]]
+
+**See Also:** [[Command Reference]]
 
 
 ***
@@ -319,7 +322,7 @@ This is the second primitive loop command, the gotcha here is that you better ma
 	tmp = 5
 	while (!= $tmp 0) [ tmp = (- $tmp 1); echo $tmp ]
 
-The above is an example of the infamous infinite loop. You can consult the [Blocks](#blocks) section for more details on why, but basically `(!= $tmp 0)` is substitute in, and since it was true, the while loop will always be true, in spite of the fact that its body changes the value of tmp into something that would eventually evaluate to false, if the condition were ever reevaluated, which it is not. **This is a very common pitfall when using the while loop, so you should make sure to watch out!** The above rewritten to work correctly would look like this.
+The above is an example of the infamous infinite loop. You can consult the [Blocks](#blocks) section for more details on why, but basically `(!= $tmp 0)` is substituted in, and since it was true, the while loop will always be true, in spite of the fact that its body changes the value of tmp into something that would eventually evaluate to false, if the condition were ever reevaluated, which it is not. **This is a very common pitfall when using the while loop, so you should make sure to watch out!** The above rewritten to work correctly would look like this.
 
 	tmp = 5
 	while [!= $tmp 0] [ tmp = (- $tmp 1); echo $tmp ]
@@ -443,7 +446,8 @@ The third most commonly used is the `cond` statement. It takes two pairs of scri
 		echo $arg1 is greater than or equal to 10
 	]
 
-### Lazy Evaluation
+<div id="lazy-eval" />
+### Lazy Evaluation (Advanced)
 You can find more background about how this works in the [Blocks](#blocks) section further below.
 
 The short of it is, `()` blocks are executed on the spot, and the `&&` and `||` operators take a list of script blocks, which they execute in order from left to right. Let's take a look at the following piece of code, and see how it is evaluated.
@@ -486,7 +490,8 @@ To do this, we'd write it as follows, with the initialisation of the variable in
 
 Of course, you can also mix the two forms if you needed to have something always get executed. Also note that lazy evaluation is best used in cases were additional conditions require the previous ones to have passed (or failed as the case may be).
 
-### Getting Past The Word Limit
+<div id="bypass-word" />
+### Getting Past The Word Limit (Advanced)
 
 The word limit of 25 can be pretty suffocating. But there are always of getting around it. You should note that reaching this limit is bad form, and is a sign that you should probably rethink your code.
 
