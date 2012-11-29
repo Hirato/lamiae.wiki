@@ -779,7 +779,7 @@ Now that we've managed that, the second most important thing when it comes to li
 	list2 = (concatword $list seven eight nine)
 	list3 = [ @list seven eight nine ]
 
-Now, some of you will notice I used the word "append" there, and be asking "how do I insert items at position n instead." In the past this laborious, you had to make a new list with the first n elements, add your new stuff, then add the rest of the list onto it, this process was slow and error prone. but the `listsplice` command has since appeared.
+Now, some of you will notice I used the word "append" there, and be asking "how do I insert items at position n instead." In the past this was laborious, you had to make a new list with the first n elements, add your new stuff, then add the rest of the list onto it, this process was slow and error prone. but the `listsplice` command has since appeared.
 
 `listsplice` takes either 3 or 4 arguments. if a 4th is given, this will truncate the list to that many items. The form of listsplice is `listsplice $oldlist $newitems skip [count]`. A omitted skip value, aka 0, will result in the the equivalent of `concat seven eight nine $list`. Let's have a quick play with it.
 
@@ -817,7 +817,7 @@ Both of these return the index of the element, provided it has been found. Other
 		echo "There are no elements with two e characters in a row
 	]
 
-Moving on, we now find ourselves at the need to delete items form the list. Unfortunately the facilities to so are rather limited. For more reliable results, you are best of creating a new lists without the undesired entries. For everything else, there is `listdel`, which uses the same semantics as `indexof` but is wholly indiscriminate.
+Moving on, we now find ourselves at the need to delete items form the list. Unfortunately the facilities to so are rather limited. For more reliable results, you are best off creating a new list without the undesired entries. For everything else, there is `listdel`, which uses the same semantics as `indexof` but is wholly indiscriminate.
 
 Like `indexof` it wants an exact and absolute match for the entry you're removing, but it will remove **all** instances of that entry. Let's assume we had a list of 1's and 0's in a completely random order. Using listdel to remove one of them (so we can change one of them or something), will therefore remove all the 1's, or all the 0's.
 
@@ -836,7 +836,7 @@ Like `indexof` it wants an exact and absolute match for the entry you're removin
 	// 0
 	// 0 0 0 0
 
-As for making a new list without certain elements, you don't have to iterate through the whole list, there is a much more efficient way of doing that, there is a command name `sublist`. Taking 3 arguments, it cuts out a section of a list, so effectively we're cutting out all the unwanted bits, provided you only want certain indices removes.
+As for making a new list without certain elements, you don't have to iterate through the whole list, there is a much more efficient way of doing that, there is a command named `sublist`. Taking 3 arguments, it cuts out a section of a list, so effectively we're cutting out all the unwanted bits by making a new list by extracting two lists around that.
 
 	// The thing to note here, is that we want to cut the first list from
 	// 0...index and the second from index+1 onwards, so if we know where the
