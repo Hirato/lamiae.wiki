@@ -146,15 +146,26 @@ Invoking signals temporarily pushes the stack with the references "actor" and "s
 		--> self
 
 ## Reserved References
-The following are a list of references you should never set. This is currently not enforced. Changing these can have very ill side-effects and break your game. You may be able to recover by saving and reloading your game.
+The following are a list of references you should never set, and this is enforced
 
-* player
-* hover
-* curmap
-* self
-* actor
-* talker
-* trader
+* **player**
+	This is a reference to the player's instance
+* **hover**
+	This defines the entity that is currently under your cursor.
+* **curmap**
+	This defines a reference that points to the current map.
+* **self**
+	For signals, defines the receiver of the signal
+* **actor**
+	For signals, defines the sender of the signal
+* **talker**
+	If you're talking to someone, this is set to point to the person you're communicating with.
+* **looter**
+	If you're looting something, this points to the chest/person you're interacting with.
+* **trader**
+	If you're trading with someone, this is set to the object containing the inventory you're dealing with.
+* **config**
+	This is a temporary reference that is set when an item is being configured. This is strictly to allow interaction with **local variables,** do not set another reference to this one under any circumstance.
 
 ## Managing the reference list
 
@@ -178,8 +189,8 @@ There are a great many more commands which will retrieve data and store it in a 
 ### r_ref_type
 `r_ref_type` takes the name of a reference with an optional index, and returns the type of the reference stored at the index. Invalid references and indices will return T_INVALID without an error.
 
-### r_clearref (Unimplemented)
-`r_clearref` removes the topmost instances of all given references. Currently unimplemented due to lack of an immutable flag for reserved references.
+### r_clearref
+`r_clearref` removes the topmost instances of all given references. The same reference can be passed multiple times to clear multiple instances of it.
 
 ### r_ref and r_local
 
@@ -262,6 +273,46 @@ Takes 3 arguments, the reference list, the index to start at, and the amount of 
 **At the very least, the very last element will always be removed.**
 
 # Dialogue
+
+Dialogue follows a very simple system, you directly register nodes in the scripts themselves, and associate two delegates to generate the NPC's response and the player's available responses. The simplest variant takes the following form.
+
+	r_script_node "main" [
+		result "Hello, I'm an NPC"
+	] [
+		loop i 3 [
+			r_response (concat "Hello, I'm the player and this is response number" $i)
+		]
+	]
+
+The nodes themselves are named, and you navigate between them by providing the name as the second argument of `r_response`. Note that when given the node name, `""`, this will close dialogue without raising any errors or warnings. It's not an error to set the name of a dialogue node to `""`, but it will be unreachable.
+
+	r_script_node "main" [
+		result "Hello, I'm an NPC."
+	] [
+		r_response "I have some questions." questions
+		r_response "Goodbye!"
+	]
+
+	r_script_node "questions" [
+		at ["I'll try to answer." "Yes?" "What is it?" "hmmm?"] (rnd 4)
+	] [
+		r_response "It's nothing, nevermind."
+	]
+
+
+`r_response` also takes a third argument, this is an optional script, you can use this to kill people, interact with the player's inventory, and if you wanted, you could even target a different NPC to converse with. You have full access to the scripting language, just remember to use `talker` and `player` instead of `self` and `actor` as the reference names.
+
+	r_script_node "main" [
+		resilt "..."
+	] [
+		r_response "I think you should kill yourself" "killyourself"
+	]
+
+	r_script_node "killyourself" [
+		result "I agree, I think I should kill myself,"
+	] [
+		r_response "Do eet!" "" [r_kill talker]
+	]
 
 # Command Reference
 
