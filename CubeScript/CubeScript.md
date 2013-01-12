@@ -12,7 +12,7 @@ If you're unfamiliar with CubeScript, I would also advise you to read this artic
 A syntax highlighter is a really useful tool when writing code, and there are a few publicly available for CubeScript.
 
 1. Kate from KDE 4.10.x or newer ships with one.
-	* Users of 4.9.3 or earlier can navigate to `Settings --> Configure Kate --> Open/Save --> Modes/Filetypes --> Download Highlight Files` to get updated highlighter files, including one for CubeScript
+	* Users of 4.9.x or earlier can navigate to `Settings --> Configure Kate --> Open/Save --> Modes/Filetypes --> Download Highlight Files` to get updated highlighter files, including one for CubeScript
 2. **TextMate, NotePad++, and SublimeText** users can get one from <https://github.com/srbs/CubeScript-syntax-highlighting>
 
 <div id="toc" />

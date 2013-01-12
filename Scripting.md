@@ -165,7 +165,8 @@ The following are a list of references you should never set, and this is enforce
 * **trader**
 	If you're trading with someone, this is set to the object containing the inventory you're dealing with.
 * **config**
-	This is a temporary reference that is set when an item is being configured. This is strictly to allow interaction with **local variables,** do not set another reference to this one under any circumstance.
+	This is a temporary reference that is set when an item is being configured. This is strictly to allow interaction with **local variables,** do not set another reference to this one under any circumstances.
+	Ignoring this advice, the resulting best case scenario is a warning about a missing reference when you save your game for the first time, and load it for the first time.
 
 ## Managing the reference list
 
@@ -272,6 +273,28 @@ Takes 3 arguments, the reference list, the index to start at, and the amount of 
 
 **At the very least, the very last element will always be removed.**
 
+# Globals
+These refer to global variables, these are named by strings, and their values are also strings. Their length isn't limited, and due to the nature of cubescript, you may store whatever you desire within them.
+
+	r_global_new name [value]
+	r_global_set name [value]
+	r_global_get name
+
+`r_global_new` and `r_global_set` offer the exact same functionality and do the exact same thing. The difference between the two, is that `r_global_set` warns if the variable doesn't exist already, and `r_global_new` warns if it does already exist.
+
+## Locals
+Local variable stacks are currently limited to the non-volatile reference types; worldspace entities, inventory items, and the map itself.
+
+To set and adjust locals, a reference is required. The syntax is otherwise the same as those for globals, excepting that there's no r_local_new, and that r_local_set both creates and sets locals.
+
+	r_local_set reference name [value]
+	r_local_get reference name
+
+
+These can be used to define various things, for example, what an item in your inventory morphs into when its charges are expired, eg, a health potion turns into an empty bottle.
+
+You can also use it for story purposes with generic NPCs. For example, consider the ever popular Arcanum, if you went to the Tarant Newspaper office and sold them your story of the IFZ Zephyr incident. As a result, each of the generic citizens of Tarant gave you a small batch of gold pieces out of pity, but only once. Locals can be used to achieve an identical effect in a similar situation.
+
 # Dialogue
 
 Dialogue follows a very simple system, you directly register nodes in the scripts themselves, and associate two delegates to generate the NPC's response and the player's available responses. The simplest variant takes the following form.
@@ -303,13 +326,13 @@ The nodes themselves are named, and you navigate between them by providing the n
 `r_response` also takes a third argument, this is an optional script, you can use this to kill people, interact with the player's inventory, and if you wanted, you could even target a different NPC to converse with. You have full access to the scripting language, just remember to use `talker` and `player` instead of `self` and `actor` as the reference names.
 
 	r_script_node "main" [
-		resilt "..."
+		result "..."
 	] [
-		r_response "I think you should kill yourself" "killyourself"
+		r_response "I think you should kill yourself." "killyourself"
 	]
 
 	r_script_node "killyourself" [
-		result "I agree, I think I should kill myself,"
+		result "I agree, I think I should kill myself."
 	] [
 		r_response "Do eet!" "" [r_kill talker]
 	]
