@@ -3,14 +3,14 @@ This article is strictly for the configuration of the individual game components
 For map configuration stuff, see [[Map Configuration]].
 
 # Cutscenes
-These are located in `data/rpg/games/%GAMEDIR%/cutscenes`.
+These are located in `games/%GAMEDIR%/cutscenes`.
 
 As they are technically not part of game configuration, consult [[Cutscenes]] if you require more information.
 
 # Table of Contents
-* [Important Notes](#notes)
 * [Base](#base)
 	* [Game Configuration File](#game-conf)
+* [Important Notes](#notes)
 * [Statics](#statics)
 	* [Globals](#globals)
 	* [Tips](#tips)
@@ -36,39 +36,17 @@ As they are technically not part of game configuration, consult [[Cutscenes]] if
 
 ***
 
-<div id="notes" />
-# Important Notes
-Several of the items below refer to various types and flags, the enumerations are reproduced in full inside `data/rpg/enums.cfg`, and are also presented here for convenience. Those provided in the file are mostly guaranteed to be up-to-date, and you should make a conscientious effort to use them to avoid using unmanageable magic numbers.
-
-
-As for querying the values for the various slots, earlier revisions defined supplementary commands with a `_get` suffix to retrieve and query them. They've been deprecated and in the case of Lamiae, removed.
-
-They've been altered to function similarly to variables, for example, `echo $r_char_mdl` will print the selected character object's model, and `r_char_mdl` will print it to screen using the standard means for variables.
-
-The old deprecated form would look as such: `echo (r_char_mdl_get)`
-
-
-The slot definitions will also contain annotations inside braces and square brackets, the annotations are as follows.
-
-	{INT}[0...10]  - Integer type with a range of 0 to 10
-	{FLOAT}[0...1] - Floating point with a range from 0 to 1.
-	{BOOL}         - Alias for {INT}[0...1]
-	{STRING}       - A string
-	{*RO}         - A read only variant of the above
-
-For those that specify a lower case string as a limit, the respectively named static is used as the limiter
-
 <div id="base" />
 # Base
 
 The base configuration file is a file of the same name as the game's directory, ie
 
-	data/rpg/games/%GAME%.cfg    <-- This is your game's main configuration file
-	data/rpg/games/%GAME%/       <-- This is where your game lives.
+	games/%GAME%.cfg    <-- This is your game's main configuration file
+	games/%GAME%/       <-- This is where your game lives.
 
 <div id="game-conf" />
 ## Game Configuration File
-The game configuration file is located inside `data/rpg/games`, Lamiae scans this directory to look for .cfg files, these files are used to generate the list of available games, so in essence, this file is required to allow Lamiae to acknowledge the existence of your game.
+The game configuration file is located inside the `games` subdirectory, Lamiae scans this directory to look for .cfg files, these files are used to generate the list of available games, so in essence, this file is required to allow Lamiae to acknowledge the existence of your game.
 
 As for what this file contains, it contains the setup needed for your game. You define the game's version, the last version it's compatible with, you define the default HUD, and you associate maps with mapscripts and mapflags, otherwise they will default to scripts and flags of 0. Script 0 is a dummy script, it's a null script that does nothing by default, and a mapflag setting of 0 grants no extra properties to the map itself.
 
@@ -93,6 +71,37 @@ Defines the version of your game, you should increment this as you add additiona
 
 ##### compatversion
 Defines the last version of your game in which savegames are considered compatible. If the gameversion of the game inside the savegame file is older than game version, a series of `import #` signals are sent out to update it to the latest version.
+
+<div id="notes" />
+# Important Notes
+Several of the items below refer to various types and flags, the enumerations are reproduced in full inside `data/rpg/enums.cfg`, and are also presented here for convenience. Those provided in the file are mostly guaranteed to be up-to-date, and you should make a conscientious effort to use them to avoid using unmanageable magic numbers.
+
+
+As for querying the values for the various slots, earlier revisions defined supplementary commands with a `_get` suffix to retrieve and query them. They've been deprecated and in the case of Lamiae, removed.
+
+They've been altered to function similarly to variables, for example, `echo $r_char_mdl` will print the selected character object's model, and `r_char_mdl` will print it to screen using the standard means for variables.
+
+The old deprecated form would look as such: `echo (r_char_mdl_get)`
+
+
+The slot definitions will also contain annotations inside braces and square brackets, the annotations are as follows.
+
+	[INT][0...10]              - Integer type with a range of 0 to 10
+	[FLOAT][0...1]             - Floating point with a range from 0 to 1.
+	[VEC][0...1][0...1][0...1] - A 3D vector
+	[BOOL]                     - Alias for [INT][0...1]
+	[STRING]                   - A string
+	[*RO]                      - A read only variant of the above
+
+As for commands, these take parameters, the commands will be annotated with the following symbols
+
+	[s] - String
+	[r] - Reference
+	[i] - Integer
+	[f] - float
+	[e] - executable CubeScript
+
+For those that specify a lower case string as a limit, the respectively named static is used as the limiter
 
 <div id="statics" />
 # Statics
@@ -126,87 +135,150 @@ If Lamiae crashes or fails to return to the main menu, this is a bug, report it.
 
 <div id="globals" />
 ## Globals
-These are defined in variables.cfg using `r_global_new`.
+These are defined in `games/%GAME%/variables.cfg` using `r_global_new`.
 
-For more information, see [[Scripting]]
+See [[Scripting]] for more information on global variables.
 
 <div id="tips" />
 ## Tips
-These are defined in tips.cfg.
+These are defined in `games/%GAME%/tips.cfg`
 
-The contents of this file are a series of `r_tip_new` invocations, which register various generic tips to display during the otherwise quick loading process. It's likely that these would go by far too fast to read, so the selected one is also printed to the console.
+The contents of this file are a series of `r_tip_new` invocations, which register various generic tips to display during the otherwise quick loading process.
 
-#### Commands
-##### r_tip_new string
-Registers a new tip.
+These are also printed to the console once loading finishes, to ensure there is enough time to read them if desired.
+
+If you do not want regular tips, simply leave this file empty for your game.
+
+	r_tip_new str
+		Registers the given string as is to display a new tip.
 
 <div id="categories" />
 ## Categories
-These are defined in categories.cfg, and these hold the various used defined item categories.
+These are defined in `games/%GAME%/categories.cfg`.
 
-#### Commands
-##### r_cat_new string
-Registers the new category and returns its index, it is recommended that you alias these. eg...
+These hold the names and indices of ALL the categories that are registered for the game, do note that an item can be of only a single category.
+Also take heed, you will want to alias the registered categories lest your files become an unmaintainable mesh of magic numbers.
 
-	cat_pot = (r_cat_new "Potions")
-
-##### r_cat_get idx
-Returns the category name of the given index
+	r_cat_new str[s]
+		Registers str s a new category; the index is returned.
+	r_cat_get idx[i]
+		Returns the category's name for the given index.
 
 <div id="merchant" />
 ## Merchant
-#### Commands
-##### setrate category buy-rate sell-rate
-#### Slots
-##### currency {INT}[0...0xFFFF]
-##### credit {INT}[0...0xFFFFFF]
+Merchant definitions defines a single entity's barter prices, as well as their used currency and available store credit. These can be assigned to both containers and critters, it is advisable to attach them to the former. Do note you may put multiple containers and critters under the dominion of the same merchant, they'll share critters and barter prices.
+
+By default, a merchant cannot trade in the given good, the buy/sell rates need to be set explicitly. Note that the given currency is currently always treated as having a value of 1.
+
+Also note that haggle prices shift towards a centre point with the player's Diplomacy skill, to the point that he buys goods for what he sells them at.
+
+	r_merchant_setrate cat[i] buy[f] sell[f]
+		buy and sell are multipliers, 1 = full price. The arguments are named in the perspective of the player.
+
+	r_merchant_currency [INT][0...0xFFFF]
+	r_merchant_credit [INT][0...0xFFFFFF]
+		defines the amount of money owed to the player.
 
 <div id="scripts" />
 ## Scripts
-#### Commands
-##### r_script_node name text responses
-This is part of the dialogue subsystem.
+These files contain dialogue as well as scripts which are executed when events are triggered (aka, signals are received).
 
-See [[Scripting]] for more information.
+For more details on both subsystems, see [[Scripting]]
 
-##### r_script_signal signal script
-##### r_script_signal_append signal script
-`r_script_signal` will overwrite all the script associated with the selected signal. `r_script_signal_append` will add an auxiliary script to execute when the signal is called.
-
-For more information about signals and how they work, consult [[Scripting]] for further details.
+	r_script_node name[s] text[e] responses[e]
+		Registers a dialogue node
+	r_script_signal signal[s] script[e]
+	r_script_signal_append signal[s] script[e]
+		These two define the script to execute when a single is received, the first overrides, and the second adds an auxiliary script.
 
 <div id="effects" />
 ## Particle Effects
-#### Slots
-##### r_effect_flags {INT}[0...FX_MAX]
+Particle effect shave multiple uses, these are used for idle effects like swords of fire, spawn particles for status effects, and interact with the weapons, defining the appearance of their trails, as well as those of the projectiles.
+
+
+	r_effect_flags [INT][0...FX_MAX]
+	r_effect_mdl [STRING]
+		If set, renders a model instead of a particle when used as a "projectile" effect.
+	r_effect_decal [INT][-1...DECAL_MAX]
+	r_effect_spin [VEC][-100...100][-100...100][-100...100]
+	r_effect_particle [INT][0...PART_LENS_FLARE-1]
+	r_effect_colour [INT][0...0xFFFFFF]
+	r_effect_fade [INT][1...120000]
+	r_effect_gravity [INT][-10000...100000]
+	r_effect_size [FLOAT][0.01f...100.0f]
+
+	These require the FX_DYNLIGHT flag to be on.
+	r_effect_lightflags [INT][0...7]
+	r_effect_lightfade [INT][0...120000]
+	r_effect_lightradius [INT][16...2048]
+	r_effect_lightinitradius [INT][16...2048]
+	r_effect_lightcol [VEC][-1...-1][-1...-1][-1...-1]
+	r_effect_lightinitcol [VEC][-1...-1][-1...-1][-1...-1]
+
+
+##### r_effect_flags
+The following flags are available
 
 	FX_DYNLIGHT   - Enables/disables the use of the light fields.
 	FX_FLARE      - Generates a lens flare based on the light values.
 	FX_FIXEDFLARE - Generates a fixed-size lens flare based on the light values.
 
-##### r_effect_decal {INT}[-1...DECAL_MAX]
-##### r_effect_mdl {STRING}
-##### r_effect_spin {FLOAT}[-100...100] {FLOAT}[-100...100] {FLOAT}[-100...100]
-##### r_effect_particle {INT}[0...PART_LENS_FLARE]
-##### r_effect_colour {INT}[0...0xFFFFFF]
-##### r_effect_fade {INT}[1...120000]
-##### r_effect_gravity {INT}[-10000...100000]
-##### r_effect_size {FLOAT}[0.01f...100.0f]
-##### r_effect_lightflags {INT}[0...7]
-##### r_effect_lightfade {INT}[0...120000]
-##### r_effect_lightradius {INT}[16...2048]
-##### r_effect_lightinitradius {INT}[16...2048]
-##### r_effect_lightcol {FLOAT}[-1...-1] {FLOAT}[-1...-1] {FLOAT}[-1...-1]
-##### r_effect_lightinitcol {FLOAT}[-1...-1] {FLOAT}[-1...-1] {FLOAT}[-1...-1]
+##### r_effect_particle
+The following types are viable candidates for use as a particle.
+
+	PART_BLOOD
+	PART_WATER
+	PART_SMOKE
+	PART_STEAM
+	PART_FLAME
+	PART_FIREBALL1
+	PART_FIREBALL2
+	PART_FIREBALL3
+	PART_STREAK
+	PART_LIGHTNING
+	PART_EXPLOSION
+	PART_EXPLOSION_BLUE
+	PART_SPARK
+	PART_EDIT
+	PART_MUZZLE_FLASH1
+	PART_MUZZLE_FLASH2
+	PART_MUZZLE_FLASH3
+	PART_SNOW
+	PART_LEAVES
+
+These should not be used as a particle, period.
+
+	PART_HUD_ICON
+	PART_HUD_ICON_GREY
+	PART_TEXT
+	PART_METER
+	PART_METER_VS
+
 
 <div id="statuses" />
 ## Status Effect Groups
-#### Commands
-##### r_status_num_effect
-##### r_status_get_effect idx
-##### r_status_addgeneric type strength duration variance
-The type is to be one of the following aliases
+These define a series of status effects and bunches them together, hence the name, statusgroup. Each status effect has their own unique properties and durations, but they are treated as a singular unit.
 
+The main reason for this separation was to support 'polymorph" types better, essentially grouping the effect with the changes of your new type.
+
+	r_status_num_effect
+		returns the amount of effects in the selected group.
+	r_status_get_effect idx[i]
+	r_status_addgeneric type[i] strength[i] duration[i] variance[f]
+	r_status_addpolymorph model[s] strength[i] duration[i] variance[f]
+	r_status_addlight red[f] green[f] blue[f] strength[i] duration[i] variance[f]
+	r_status_addsignal signal[s] strength[i] duration[i] variance[f]
+	r_status_addscript script[e] strength[i] duration[i] variance[f]
+
+	r_status_friendly [BOOL]
+	r_status_icon [STRING]
+	r_status_name [STRING]
+	r_status_description [STRING]
+
+##### r_status_addgeneric
+The following are valid generic types, invalid types are not reproduced here, but are reproduced in the enums.cfg file.
+
+	- these affect your tertiary and some secondary status
 	STATUS_HEALTH
 	STATUS_MANA
 	STATUS_MOVE
@@ -215,6 +287,7 @@ The type is to be one of the following aliases
 	STATUS_HREGEN
 	STATUS_MREGEN
 
+	- these affect your primary stats
 	STATUS_STRENGTH
 	STATUS_ENDURANCE
 	STATUS_AGILITY
@@ -223,6 +296,7 @@ The type is to be one of the following aliases
 	STATUS_INTELLIGENCE
 	STATUS_LUCK
 
+	- these affect your primary skills
 	STATUS_ARMOUR
 	STATUS_DIPLOMACY
 	STATUS_MAGIC
@@ -264,68 +338,68 @@ The type is to be one of the following aliases
 	STATUS_REFLECT
 	STATUS_INVIS
 
-##### r_status_addpolymorph model strength duration variance
-##### r_status_addlight red green blue strength duration variance
-##### r_status_addsignal signal strength duration variance
-##### r_status_addscript script strength duration variance
-#### Slots
-##### r_status_friendly {BOOL}
-##### r_status_icon {STRING}
-##### r_status_name {STRING}
-##### r_status_description {STRING}
-
 <div id="ammo" />
 ## Ammo types
-#### Commands
-##### r_ammo_add_item idx
-##### r_ammo_num_item
-##### r_ammo_get_item idx
-#### Slots
-##### r_ammo_name {STRING}
+Essentially this is for letting you define extensible ammo types.
+
+Ammotypes define a group of items that are classified as a single item type, for example, You could define the "Arrow" ammo group, and use to define the different types of arrows for use with recurve and composite bows, both short and long. In addition, you can define "bolts" for crossbows, bullet categories (eg 10mm rounds, with JHP, AP, and other misc variants).
+
+	r_ammo_add_item idx[i]
+	r_ammo_num_item
+	r_ammo_get_item idx[i]
+	r_ammo_name [STRING]
 
 <div id="factions" />
 ## Factions
-#### Commands
-##### r_faction_set_relation faction friendliness
-##### r_faction_get_relation faction
-#### Slots
-##### r_faction_name {STRING}
-##### r_faction_logo {STRING}
-##### r_faction_base {INT}[0...100]
+Each creature has a faction, and containers can also be owned by factions.
+
+There are helper utilities defined in `data/rpg/utilities.cfg` which making interacting with factions significantly easier, and established some consistency/redundancy rules between them.
+
+	r_faction_set_relation faction[i] friendliness[i]
+	r_faction_get_relation faction[i]
+	r_faction_name [STRING]
+	r_faction_logo [STRING]
+	r_faction_base [INT][0...100]
+		defines the default friendliness to a faction
 
 <div id="mapscripts" />
 ## Mapscripts
-#### Commands
-##### r_mapscript_signal signal script
-##### r_mapscript_signal_append signal script
-These work exactly like the script variants.
+These work exactly like the script variants, with the caveat that dialogue is not available. Script 0 should be kept as the null script, as unregistered maps default to this.
 
 For more information about signals, consult [[Scripting]] for further details.
 
+	r_mapscript_signal signal[s] script[e]
+	r_mapscript_signal_append signal[s] script[e]
+
 <div id="recipes" />
 ## Recipes
-#### Commands
-##### r_recipe_add_ingredient
-##### r_recipe_add_catalyst
-##### r_recipe_add_product
-##### r_recipe_get_ingredient
-##### r_recipe_get_catalyst
-##### r_recipe_get_product
-##### r_recipe_num_ingredient
-##### r_recipe_num_catalyst
-##### r_recipe_num_product
-#### Slots
-##### r_recipe_name
+Recipes define 3 lists of ingredients, catalysts, and products, there are built in rules to allow factoring
+
+The required items to make the items in question are defined as `INGREDIENTS * MUL + CATALYSTS`, and this will produce `PRODUCTS * MUL`, where `MUL` is the factor.
+
+	r_recipe_add_ingredient idx[i]
+	r_recipe_add_catalyst idx[i]
+	r_recipe_add_product idx[i]
+	r_recipe_get_ingredient idx[i]
+	r_recipe_get_catalyst idx[i]
+	r_recipe_get_product idx[i]
+	r_recipe_num_ingredient
+	r_recipe_num_catalyst
+	r_recipe_num_product
+	r_recipe_name [STRING]
+	r_recipe_flags [INT][0...RECIPE_MAX]
+	<!--STATREQ(reqs) - TODO-->
+
 ##### r_recipe_flags
+The following flags are available. Do note that only the `RECIPE_KNOWN` flag is saved between sessions.
 
 	RECIPE_KNOWN  - Allows the player to craft the item.
-	RECIPE_SINGLE - When true, this is a one-use recipe, using it means losing it.
+	RECIPE_SINGLE - When true, this is a one-use recipe, you make it, you lose it.
 
-<!--STATREQ(reqs) - TODO-->
 
 <div id="player" />
 ## Player
-The statistics of the player are defined in player.cfg. For details on configuring the player, see [Critters](#critters) in the dynamics section below.
+The statistics of the player are defined in `games/%GAME%/player.cfg`. For details on configuring the player, see [Critters](#critters) in the dynamics section below.
 
 <div id="dynamics" />
 # Dynamics
@@ -333,44 +407,51 @@ The dynamics are effectively dynamic templates for the creatures they spawn. The
 
 <div id="items" />
 ## items
-#### Commands
-##### r_item_use_new_consumable
-##### r_item_use_new_armour
-##### r_item_use_new_weapon
-#### Slots
-##### r_item_name {STRING}
-##### r_item_icon {STRING}
-##### r_item_description {STRING}
-##### r_item_mdl {STRING}
-##### r_item_quantity {INT}[0...0xFFFFFF]
-##### r_item_script {INT}[0...scripts]
-##### r_item_category {INT}[0...categories]
-##### r_item_flags {INT}[0...ITEM_MAX]
+
+	r_item_use_new_consumable
+	r_item_use_new_armour
+	r_item_use_new_weapon
+	r_item_name [STRING}
+	r_item_icon [STRING]
+	r_item_description [STRING]
+	r_item_mdl [STRING]
+	r_item_quantity [INT][0...0xFFFFFF]
+	r_item_script [INT][0...scripts]
+	r_item_category [INT][0...categories]
+	r_item_flags [INT][0...ITEM_MAX]
+	r_item_value [INT][0...0xFFFFFF]
+	r_item_maxdurability [INT][0...0xFFFFFF]
+	r_item_charges [INT][-1...0xFFFF]
+	r_item_weight [FLOAT][0...0xFFFF]
+	r_item_durability [FLOAT][0...0xFFFFFF]
+	r_item_recovery [FLOAT][0...1]
+
+##### r_item_flags
+The following flags are available, do note that they're only partially supported.
 
 	ITEM_QUEST   - Identifies the item as a quest item.
 	ITEM_CURSED  - Identifies the item as a cursed item, cursed items cannot be unequipped normally.
 	ITEM_NATURAL - Identifies the item as a being part the creature, eg, a wolf's bite attack.
 	ITEM_STOLEN  - Identifies the item as being obviously stolen.
 
-##### r_item_value {INT}[0...0xFFFFFF]
-##### r_item_maxdurability {INT}[0...0xFFFFFF]
-##### r_item_charges {INT}[-1...0xFFFF]
-##### r_item_weight {FLOAT}[0...0xFFFF]
-##### r_item_durability {FLOAT}[0...0xFFFFFF]
-##### r_item_recovery {FLOAT}[0...1]
-
 <div id="uses" />
 ### Uses
-#### Commands
-##### r_item_use_new_status status element multiplier
-#### Slots
-##### r_item_use_type {INTRO}
-##### r_item_use_name {STRING}
-##### r_item_use_description {STRING}
-##### r_item_use_icon {STRING}
-##### r_item_use_script {INT}[0...scripts]
-##### r_item_use_cooldown {INT}[0...0xFFFF]
-##### r_item_use_chargeflags {INT}[0...CHARGE_MAX]
+You are required to invoke `r_item_use_new_*` above before you can interact with these commands and slots; to do otherwise is to modify that which isn't available.
+
+These are the basic commands/slots, and are available to `CONSUMABLE` types and beyond.
+
+	r_item_use_new_status status[i] element[i] multiplier[f]
+	r_item_use_type [INTRO]
+	r_item_use_name [STRING]
+	r_item_use_description [STRING]
+	r_item_use_icon [STRING]
+	r_item_use_script [INT][0...scripts]
+	r_item_use_cooldown [INT][0...0xFFFF]
+	r_item_use_chargeflags [INT][0...CHARGE_MAX]
+
+
+##### r_item_use_chargeflags
+The properties of the attack can be manipulated through charge. Charge can be gained either by charging the attack, or by having the player improve the effectiveness of the skill required for this item. All factors are affected equally by charge.
 
 	CHARGE_SPEED    - The charge magnifies speed of the projectile
 	CHARGE_MAG      - The charge magnifies the magnitude of the effect
@@ -379,13 +460,18 @@ The dynamics are effectively dynamic templates for the creatures they spawn. The
 	CHARGE_RADIUS   - The charge magnifies the area explosive effects will affect
 
 ***
-In addition to the above, the following slots are also available for armour types.
 
-##### r_item_use_vwepmdl {STRING}
-##### r_item_use_hudmdl {STRING}
-##### r_item_use_idlefx {INT}[-1...effects]
-<!-- STATREQ(reqs) -->
-##### r_item_use_slots {INT}[0...SLOT_MAX]
+In addition to the above, these are available for `ARMOUR` types and beyond.
+
+	r_item_use_vwepmdl [STRING]
+	r_item_use_hudmdl [STRING]
+	r_item_use_idlefx [INT][-1...effects]
+	<!-- STATREQ(reqs) -->
+	r_item_use_slots [INT][0...SLOT_MAX]
+	r_item_use_skill [INT][-1...SKILL_MAX]
+
+##### r_item_use_slots
+These act as bitflags to define the slots the item will occupy. For example `| $SLOT_TORSO $SLOT_ARMS $SLOT_LEGS $SLOT_FEET` could be used for full body armour, minus the helmet.
 
 	SLOT_LHAND
 	SLOT_RHAND
@@ -396,186 +482,213 @@ In addition to the above, the following slots are also available for armour type
 	SLOT_FEET
 	SLOT_QUIVER
 
-##### r_item_use_skill {INT}[-1...SKILL_MAX]
-
 ***
-In addition to the above, the following slots are also available for weapon types.
+In addition to the above, the following slots are also available for `WEAPON` types.
 
-##### r_item_use_range {INT}[0...1024]
-##### r_item_use_angle {INT}[0...360]
-##### r_item_use_lifetime {INT}[0...0xFFFF]
-##### r_item_use_gravity {INT}[-1000...1000]
-##### r_item_use_projeffect {INT}[-1...effects]
-##### r_item_use_traileffect {INT}[-1...effects]
-##### r_item_use_deatheffect {INT}[-1...effects]
-##### r_item_use_cost {INT}[0...0xFFFF]
-##### r_item_use_pflags {INT}[0...PROJ_MAX]
-##### r_item_use_ammo {INT}[-3...ammotypes]
-##### r_item_use_target {INT}[0...T_MAX]
-##### r_item_use_radius {INT}[0...0xFFFF]
-##### r_item_use_kickback {INT}[-0xFFFF...0xFFFF]
-##### r_item_use_recoil {INT}[-0xFFFF...0xFFFF]
-##### r_item_use_charge {INT}[0...0xFFFF]
-##### r_item_use_basecharge {FLOAT}[0...100]
-##### r_item_use_mincharge {FLOAT}[0...100]
-##### r_item_use_maxcharge {FLOAT}[0...100]
-##### r_item_use_elasticity {FLOAT}[0...1]
-##### r_item_use_speed {FLOAT}[0...100]
+	r_item_use_range [INT][0...1024]
+	r_item_use_angle [INT][0...360]
+	r_item_use_lifetime [INT][0...0xFFFF]
+	r_item_use_gravity [INT][-1000...1000]
+	r_item_use_projeffect [INT][-1...effects]
+	r_item_use_traileffect [INT][-1...effects]
+	r_item_use_deatheffect [INT][-1...effects]
+	r_item_use_cost [INT][0...0xFFFF]
+	r_item_use_pflags [INT][0...P_MAX]
+	r_item_use_ammo [INT][-3...ammotypes]
+	r_item_use_target [INT][0...T_MAX]
+	r_item_use_radius [INT][0...0xFFFF]
+	r_item_use_kickback [INT][-0xFFFF...0xFFFF]
+	r_item_use_recoil [INT][-0xFFFF...0xFFFF]
+	r_item_use_charge [INT][0...0xFFFF]
+	r_item_use_basecharge [FLOAT][0...100]
+	r_item_use_mincharge [FLOAT][0...100]
+	r_item_use_maxcharge [FLOAT][0...100]
+	r_item_use_elasticity [FLOAT][0...1]
+	r_item_use_speed [FLOAT][0...100]
+
+##### r_item_use_pflags
+The following flags are available to manipulate projectile behaviour.
+
+	P_TIME       - dissapears after set time
+	P_DIST       - dissapears after set distance
+	P_RICOCHET   - bounces off walls
+	P_VOLATILE   - detonates when the projectile expires without hitting anything
+	P_PROXIMITY  - detonates when something enters its radius
+	P_STATIONARY - does not move (ie mines) - requires proximity or time
+	P_PERSIST    - attacks travel through or bounce of targets; only hits a target once
+
+##### r_item_use_target
+
+	T_SINGLE  - hits one
+	T_MULTI   - hits many near the area of impact
+	T_AREA    - persistant effect on area
+	T_SELF    - on self
+	T_SMULTI  - for multi effects on self
+	T_SAREA   - for area effects on self
+	T_HORIZ   - sideways arc; technically not horizontal when looking up or down.
+	T_VERT    - vertical arc
+	T_CONE    - hits everything inside a cone
 
 <div id="critters" />
 ## Critters
-#### Slots
-##### r_char_name {STRING}
-##### r_char_mdl {STRING}
-##### r_char_portrait {STRING}
-##### r_char_script {INT}[0...scripts]
-##### r_char_faction {INT}[0...factions]
-##### r_char_merchant {INT}[-1...merchants]
-##### r_char_health {FLOAT}
-##### r_char_mana {FLOAT}
-##### r_char_base_level {INT}[1...1000]
-##### r_char_base_experience {INT}[0...0x7FFFFFFF]
-##### r_char_base_statpoints {INT}[0...500]
-##### r_char_base_skillpoints {INT}[0...500]
-##### r_char_base_strength {INT}[1...100]
-##### r_char_base_endurance {INT}[1...100]
-##### r_char_base_agility {INT}[1...100]
-##### r_char_base_charisma {INT}[1...100]
-##### r_char_base_wisdom {INT}[1...100]
-##### r_char_base_intelligence {INT}[1...100]
-##### r_char_base_luck {INT}[1...100]
 
-##### r_char_base_delta_strength {INTRO}
-##### r_char_base_delta_endurance {INTRO}
-##### r_char_base_delta_agility {INTRO}
-##### r_char_base_delta_charisma {INTRO}
-##### r_char_base_delta_wisdom {INTRO}
-##### r_char_base_delta_intelligence {INTRO}
-##### r_char_base_delta_luck {INTRO}
+	r_char_name [STRING]
+	r_char_mdl [STRING]
+	r_char_portrait [STRING]
+	r_char_script [INT][0...scripts]
+	r_char_faction [INT][0...factions]
+	r_char_merchant [INT][-1...merchants]
+	r_char_health [FLOAT]
+	r_char_mana [FLOAT]
+	r_char_base_level [INT][1...1000]
+	r_char_base_experience [INT][0...0x7FFFFFFF]
+	r_char_base_statpoints [INT][0...500]
+	r_char_base_skillpoints [INT][0...500]
+	r_char_base_strength [INT][1...100]
+	r_char_base_endurance [INT][1...100]
+	r_char_base_agility [INT][1...100]
+	r_char_base_charisma [INT][1...100]
+	r_char_base_wisdom [INT][1...100]
+	r_char_base_intelligence [INT][1...100]
+	r_char_base_luck [INT][1...100]
 
-##### r_char_base_armour {INT}[0...100]
-##### r_char_base_diplomacy {INT}[0...100]
-##### r_char_base_magic {INT}[0...100]
-##### r_char_base_marksman {INT}[0...100]
-##### r_char_base_melee {INT}[0...100]
-##### r_char_base_stealth {INT}[0...100]
-##### r_char_base_craft {INT}[0...100]
+	r_char_base_delta_strength [INTRO]
+	r_char_base_delta_endurance [INTRO]
+	r_char_base_delta_agility [INTRO]
+	r_char_base_delta_charisma [INTRO]
+	r_char_base_delta_wisdom [INTRO]
+	r_char_base_delta_intelligence [INTRO]
+	r_char_base_delta_luck [INTRO]
 
-##### r_char_base_delta_armour {INTRO}
-##### r_char_base_delta_diplomacy {INTRO}
-##### r_char_base_delta_magic {INTRO}
-##### r_char_base_delta_marksman {INTRO}
-##### r_char_base_delta_melee {INTRO}
-##### r_char_base_delta_stealth {INTRO}
-##### r_char_base_delta_craft {INTRO}
+	r_char_base_armour [INT][0...100]
+	r_char_base_diplomacy [INT][0...100]
+	r_char_base_magic [INT][0...100]
+	r_char_base_marksman [INT][0...100]
+	r_char_base_melee [INT][0...100]
+	r_char_base_stealth [INT][0...100]
+	r_char_base_craft [INT][0...100]
 
-##### r_char_base_fire_thresh {INT}[-500...500]
-##### r_char_base_water_thresh {INT}[-500...500]
-##### r_char_base_air_thresh {INT}[-500...500]
-##### r_char_base_earth_thresh {INT}[-500...500]
-##### r_char_base_arcane_thresh {INT}[-500...500]
-##### r_char_base_mind_thresh {INT}[-500...500]
-##### r_char_base_holy_thresh {INT}[-500...500]
-##### r_char_base_darkness_thresh {INT}[-500...500]
-##### r_char_base_slash_thresh {INT}[-500...500]
-##### r_char_base_blunt_thresh {INT}[-500...500]
-##### r_char_base_pierce_thresh {INT}[-500...500]
+	r_char_base_delta_armour [INTRO]
+	r_char_base_delta_diplomacy [INTRO]
+	r_char_base_delta_magic [INTRO]
+	r_char_base_delta_marksman [INTRO]
+	r_char_base_delta_melee [INTRO]
+	r_char_base_delta_stealth [INTRO]
+	r_char_base_delta_craft [INTRO]
 
-##### r_char_base_delta_fire_thresh {INTRO}
-##### r_char_base_delta_water_thresh {INTRO}
-##### r_char_base_delta_air_thresh {INTRO}
-##### r_char_base_delta_earth_thresh {INTRO}
-##### r_char_base_delta_arcane_thresh {INTRO}
-##### r_char_base_delta_mind_thresh {INTRO}
-##### r_char_base_delta_holy_thresh {INTRO}
-##### r_char_base_delta_darkness_thresh {INTRO}
-##### r_char_base_delta_slash_thresh {INTRO}
-##### r_char_base_delta_blunt_thresh {INTRO}
-##### r_char_base_delta_pierce_thresh {INTRO}
+	r_char_base_fire_thresh [INT][-500...500]
+	r_char_base_water_thresh [INT][-500...500]
+	r_char_base_air_thresh [INT][-500...500]
+	r_char_base_earth_thresh [INT][-500...500]
+	r_char_base_arcane_thresh [INT][-500...500]
+	r_char_base_mind_thresh [INT][-500...500]
+	r_char_base_holy_thresh [INT][-500...500]
+	r_char_base_darkness_thresh [INT][-500...500]
+	r_char_base_slash_thresh [INT][-500...500]
+	r_char_base_blunt_thresh [INT][-500...500]
+	r_char_base_pierce_thresh [INT][-500...500]
 
-##### r_char_base_fire_resist {INT}[-200...100]
-##### r_char_base_water_resist {INT}[-200...100]
-##### r_char_base_air_resist {INT}[-200...100]
-##### r_char_base_earth_resist {INT}[-200...100]
-##### r_char_base_arcane_resist {INT}[-200...100]
-##### r_char_base_mind_resist {INT}[-200...100]
-##### r_char_base_holy_resist {INT}[-200...100]
-##### r_char_base_darkness_resist {INT}[-200...100]
-##### r_char_base_slash_resist {INT}[-200...100]
-##### r_char_base_blunt_resist {INT}[-200...100]
-##### r_char_base_pierce_resist {INT}[-200...100]
+	r_char_base_delta_fire_thresh [INTRO]
+	r_char_base_delta_water_thresh [INTRO]
+	r_char_base_delta_air_thresh [INTRO]
+	r_char_base_delta_earth_thresh [INTRO]
+	r_char_base_delta_arcane_thresh [INTRO]
+	r_char_base_delta_mind_thresh [INTRO]
+	r_char_base_delta_holy_thresh [INTRO]
+	r_char_base_delta_darkness_thresh [INTRO]
+	r_char_base_delta_slash_thresh [INTRO]
+	r_char_base_delta_blunt_thresh [INTRO]
+	r_char_base_delta_pierce_thresh [INTRO]
 
-##### r_char_base_delta_fire_resist {INTRO}
-##### r_char_base_delta_water_resist {INTRO}
-##### r_char_base_delta_air_resist {INTRO}
-##### r_char_base_delta_earth_resist {INTRO}
-##### r_char_base_delta_arcane_resist {INTRO}
-##### r_char_base_delta_mind_resist {INTRO}
-##### r_char_base_delta_holy_resist {INTRO}
-##### r_char_base_delta_darkness_resist {INTRO}
-##### r_char_base_delta_slash_resist {INTRO}
-##### r_char_base_delta_blunt_resist {INTRO}
-##### r_char_base_delta_pierce_resist {INTRO}
+	r_char_base_fire_resist [INT][-200...100]
+	r_char_base_water_resist [INT][-200...100]
+	r_char_base_air_resist [INT][-200...100]
+	r_char_base_earth_resist [INT][-200...100]
+	r_char_base_arcane_resist [INT][-200...100]
+	r_char_base_mind_resist [INT][-200...100]
+	r_char_base_holy_resist [INT][-200...100]
+	r_char_base_darkness_resist [INT][-200...100]
+	r_char_base_slash_resist [INT][-200...100]
+	r_char_base_blunt_resist [INT][-200...100]
+	r_char_base_pierce_resist [INT][-200...100]
 
-##### r_char_base_maxspeed {INT}[0...100]
-##### r_char_base_jumpvel {INT}[0...100]
-##### r_char_base_maxhealth {INT}[0...100000]
-##### r_char_base_maxmana {INT}[0...100000]
-##### r_char_base_crit {INT}[0...100]
-##### r_char_base_healthregen {FLOAT}[0...1000]
-##### r_char_base_manaregen {FLOATT}[0...1000]
+	r_char_base_delta_fire_resist [INTRO]
+	r_char_base_delta_water_resist [INTRO]
+	r_char_base_delta_air_resist [INTRO]
+	r_char_base_delta_earth_resist [INTRO]
+	r_char_base_delta_arcane_resist [INTRO]
+	r_char_base_delta_mind_resist [INTRO]
+	r_char_base_delta_holy_resist [INTRO]
+	r_char_base_delta_darkness_resist [INTRO]
+	r_char_base_delta_slash_resist [INTRO]
+	r_char_base_delta_blunt_resist [INTRO]
+	r_char_base_delta_pierce_resist [INTRO]
 
-##### r_char_base_delta_maxspeed {INTRO}
-##### r_char_base_delta_jumpvel {INTRO}
-##### r_char_base_delta_maxhealth {INTRO}
-##### r_char_base_delta_maxmana {INTRO}
-##### r_char_base_delta_crit {INTRO}
-##### r_char_base_delta_healthregen {FLOATRO}
-##### r_char_base_delta_manaregen {FLOATRO}
+	- Do note that these act as bonuses upon your calculated values.
+	r_char_base_maxspeed [INT][0...100]
+	r_char_base_jumpvel [INT][0...100]
+	r_char_base_maxhealth [INT][0...100000]
+	r_char_base_maxmana [INT][0...100000]
+	r_char_base_crit [INT][0...100]
+	r_char_base_healthregen [FLOAT][0...1000]
+	r_char_base_manaregen [FLOATT][0...1000]
+
+	r_char_base_delta_maxspeed [INTRO]
+	r_char_base_delta_jumpvel [INTRO]
+	r_char_base_delta_maxhealth [INTRO]
+	r_char_base_delta_maxmana [INTRO]
+	r_char_base_delta_crit [INTRO]
+	r_char_base_delta_healthregen [FLOATRO]
+	r_char_base_delta_manaregen [FLOATRO]
 
 <div id="obstacles" />
 ## Obstacles
-#### Slots
-##### r_obstacle_mdl {STRING}
-##### r_obstacle_weight {INT}[0...0xFFFF]
-##### r_obstacle_script {INT}[0...scripts]
-##### r_obstacle_flags {INT}[0...OBS_MAX]
+
+	r_obstacle_mdl [STRING]
+	r_obstacle_weight [INT][0...0xFFFF]
+	r_obstacle_script [INT][0...scripts]
+	r_obstacle_flags [INT][0...OBS_MAX]
+
+##### r_obstacle_flags
+The following flags are available for object types.
 
 	OBS_STATIONARY - Prevents the obstacle from being pushable by the player.
 
 <div id="containers" />
 ## Containers
-#### Slots
-##### r_container_mdl {STRING}
-##### r_container_name {STRING}
-##### r_container_faction {INT}[-1...factions]
-##### r_container_merchant {INT}[-1...merchants]
-##### r_container_capacity {INT}[0...0xFFFF]
-##### r_container_script {INT}[0...scripts]
-##### r_container_lock {INT}[0...100]
-##### r_container_magelock {INT}[0...100]
+	r_container_mdl [STRING]
+	r_container_name [STRING]
+	r_container_faction [INT][-1...factions]
+	r_container_merchant [INT][-1...merchants]
+	r_container_capacity [INT][0...0xFFFF]
+	r_container_script [INT][0...scripts]
+	r_container_lock [INT][0...100]
+	r_container_magelock [INT][0...100]
 
 <div id="platforms" />
 ## Platforms
-#### Slots
-##### r_platform_mdl {STRING}
-##### r_platform_speed {INT}[1...1000]
-##### r_platform_flags {INT}[0...PLAT_MAX]
+	r_platform_addroute from[i] to[i]
+	r_platform_mdl [STRING]
+	r_platform_speed [INT][1...1000]
+	r_platform_flags [INT][0...PLAT_MAX]
+	r_platform_script [INT][0...scripts]
+
+##### r_platform_flags
+The following flags are available for platforms.
 
 	PLAT_ACTIVE - When on, the platform will move around to its defined route.
 
-##### r_platform_script {INT}[0...scripts]
-#### Commands
-##### addroute from to
 
 <div id="triggers" />
 ## Triggers
-#### Slots
-##### r_trigger_mdl {STRING}
-##### r_trigger_name {STRING}
-##### r_trigger_flags {INT}[0...TRIG_MAX]
 
-	TRIG_INVIS - disables rendering for the trigger
-	TRIG_TRIGGERED - the triggered state invokes playback of the trigger animation, and disables collisions.
+	r_trigger_mdl [STRING]
+	r_trigger_name [STRING]
+	r_trigger_flags [INT][0...TRIG_MAX]
+	r_trigger_script [INT][0...scripts]
 
-##### r_trigger_script {INT}[0...scripts]
+##### r_trigger_flags
+
+	TRIG_INVIS - disables rendering for the trigger, useful for making the object a bounding box around geometry.
+	TRIG_TRIGGERED - the triggered state invokes playback of the trigger animation, when true collisions are disabled.
+
