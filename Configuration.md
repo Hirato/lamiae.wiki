@@ -117,15 +117,15 @@ It is advised that you stick to decimal, and that you do **NOT** under any circu
 Also, there is no guaranteed order of loading for these definitions, they are loaded as they are seen on the filesystem itself.
 For example, consider the following debug output
 
-	DEBUG: executing data/rpg/games/default/scripts/12.cfg for index 12
+	DEBUG: executing games/default/scripts/12.cfg for index 12
 	DEBUG: idx = 32, vector has 13; expanding if necessary
-	DEBUG: executing data/rpg/games/default/scripts/32.cfg for index 32
+	DEBUG: executing games/default/scripts/32.cfg for index 32
 	DEBUG: idx = 24, vector has 33; expanding if necessary
-	DEBUG: executing data/rpg/games/default/scripts/24.cfg for index 24
+	DEBUG: executing games/default/scripts/24.cfg for index 24
 	DEBUG: idx = 27, vector has 33; expanding if necessary
-	DEBUG: executing data/rpg/games/default/scripts/27.cfg for index 27
+	DEBUG: executing games/default/scripts/27.cfg for index 27
 	DEBUG: idx = 6, vector has 33; expanding if necessary
-	DEBUG: executing data/rpg/games/default/scripts/6.cfg for index 6
+	DEBUG: executing games/default/scripts/6.cfg for index 6
 
 Here we can see that the scripts are loaded in a seemingly random order, first loading 12, then 32, then 24, 27 and finally 6, with the rest following.
 
