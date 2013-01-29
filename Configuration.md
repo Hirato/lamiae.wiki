@@ -150,7 +150,7 @@ These are also printed to the console once loading finishes, to ensure there is 
 If you do not want regular tips, simply leave this file empty for your game.
 
 	r_tip_new str
-		Registers the given string as is to display a new tip.
+		- Registers the given string as is to display a new tip.
 
 <div id="categories" />
 ## Categories
@@ -160,9 +160,9 @@ These hold the names and indices of ALL the categories that are registered for t
 Also take heed, you will want to alias the registered categories lest your files become an unmaintainable mesh of magic numbers.
 
 	r_cat_new str[s]
-		Registers str s a new category; the index is returned.
+		- Registers str s a new category; the index is returned.
 	r_cat_get idx[i]
-		Returns the category's name for the given index.
+		- Returns the category's name for the given index.
 
 <div id="merchant" />
 ## Merchant
@@ -173,11 +173,11 @@ By default, a merchant cannot trade in the given good, the buy/sell rates need t
 Also note that haggle prices shift towards a centre point with the player's Diplomacy skill, to the point that he buys goods for what he sells them at.
 
 	r_merchant_setrate cat[i] buy[f] sell[f]
-		buy and sell are multipliers, 1 = full price. The arguments are named in the perspective of the player.
+		- buy and sell are multipliers, 1 = full price. The arguments are named in the perspective of the player.
 
 	r_merchant_currency [INT][0...0xFFFF]
 	r_merchant_credit [INT][0...0xFFFFFF]
-		defines the amount of money owed to the player.
+		- defines the amount of money owed to the player.
 
 <div id="scripts" />
 ## Scripts
@@ -186,10 +186,10 @@ These files contain dialogue as well as scripts which are executed when events a
 For more details on both subsystems, see [[Scripting]]
 
 	r_script_node name[s] text[e] responses[e]
-		Registers a dialogue node
+		- Registers a dialogue node
 	r_script_signal signal[s] script[e]
 	r_script_signal_append signal[s] script[e]
-		These two define the script to execute when a single is received, the first overrides, and the second adds an auxiliary script.
+		- These two define the script to execute when a single is received, the first overrides, and the second adds an auxiliary script.
 
 <div id="effects" />
 ## Particle Effects
@@ -198,7 +198,7 @@ Particle effect shave multiple uses, these are used for idle effects like swords
 
 	r_effect_flags [INT][0...FX_MAX]
 	r_effect_mdl [STRING]
-		If set, renders a model instead of a particle when used as a "projectile" effect.
+		- If set, renders a model instead of a particle when used as a "projectile" effect.
 	r_effect_decal [INT][-1...DECAL_MAX]
 	r_effect_spin [VEC][-100...100][-100...100][-100...100]
 	r_effect_particle [INT][0...PART_LENS_FLARE-1]
@@ -207,7 +207,7 @@ Particle effect shave multiple uses, these are used for idle effects like swords
 	r_effect_gravity [INT][-10000...100000]
 	r_effect_size [FLOAT][0.01f...100.0f]
 
-	These require the FX_DYNLIGHT flag to be on.
+	- These require the FX_DYNLIGHT flag to be on.
 	r_effect_lightflags [INT][0...7]
 	r_effect_lightfade [INT][0...120000]
 	r_effect_lightradius [INT][16...2048]
@@ -262,7 +262,7 @@ These define a series of status effects and bunches them together, hence the nam
 The main reason for this separation was to support 'polymorph" types better, essentially grouping the effect with the changes of your new type.
 
 	r_status_num_effect
-		returns the amount of effects in the selected group.
+		- returns the amount of effects in the selected group.
 	r_status_get_effect idx[i]
 	r_status_addgeneric type[i] strength[i] duration[i] variance[f]
 	r_status_addpolymorph model[s] strength[i] duration[i] variance[f]
@@ -360,7 +360,7 @@ There are helper utilities defined in `data/rpg/utilities.cfg` which making inte
 	r_faction_name [STRING]
 	r_faction_logo [STRING]
 	r_faction_base [INT][0...100]
-		defines the default friendliness to a faction
+		- defines the default friendliness to a faction
 
 <div id="mapscripts" />
 ## Mapscripts
@@ -388,7 +388,21 @@ The required items to make the items in question are defined as `INGREDIENTS * M
 	r_recipe_num_product
 	r_recipe_name [STRING]
 	r_recipe_flags [INT][0...RECIPE_MAX]
-	<!--STATREQ(reqs) - TODO-->
+	r_recipe_reqs_strength [INT][0...100]
+	r_recipe_reqs_endurance [INT][0...100]
+	r_recipe_reqs_agility [INT][0...100]
+	r_recipe_reqs_charisma [INT][0...100]
+	r_recipe_reqs_wisdom [INT][0...100]
+	r_recipe_reqs_intelligence [INT][0...100]
+	r_recipe_reqs_luck [INT][0...100]
+	r_recipe_reqs_armour [INT][0...100]
+	r_recipe_reqs_diplomacy [INT][0...100]
+	r_recipe_reqs_magic [INT][0...100]
+	r_recipe_reqs_marksman [INT][0...100]
+	r_recipe_reqs_melee [INT][0...100]
+	r_recipe_reqs_stealth [INT][0...100]
+	r_recipe_reqs_craft [INT][0...100]
+
 
 ##### r_recipe_flags
 The following flags are available. Do note that only the `RECIPE_KNOWN` flag is saved between sessions.
@@ -466,7 +480,20 @@ In addition to the above, these are available for `ARMOUR` types and beyond.
 	r_item_use_vwepmdl [STRING]
 	r_item_use_hudmdl [STRING]
 	r_item_use_idlefx [INT][-1...effects]
-	<!-- STATREQ(reqs) -->
+	r_item_use_reqs_strength [INT][0...100]
+	r_item_use_reqs_endurance [INT][0...100]
+	r_item_use_reqs_agility [INT][0...100]
+	r_item_use_reqs_charisma [INT][0...100]
+	r_item_use_reqs_wisdom [INT][0...100]
+	r_item_use_reqs_intelligence [INT][0...100]
+	r_item_use_reqs_luck [INT][0...100]
+	r_item_use_reqs_armour [INT][0...100]
+	r_item_use_reqs_diplomacy [INT][0...100]
+	r_item_use_reqs_magic [INT][0...100]
+	r_item_use_reqs_marksman [INT][0...100]
+	r_item_use_reqs_melee [INT][0...100]
+	r_item_use_reqs_stealth [INT][0...100]
+	r_item_use_reqs_craft [INT][0...100]
 	r_item_use_slots [INT][0...SLOT_MAX]
 	r_item_use_skill [INT][-1...SKILL_MAX]
 
@@ -668,6 +695,8 @@ The following flags are available for object types.
 <div id="platforms" />
 ## Platforms
 	r_platform_addroute from[i] to[i]
+		- from and to refer to the tag parameter of a "platformroute" entity.
+		You can safely use the same 'from' tag multiple times.
 	r_platform_mdl [STRING]
 	r_platform_speed [INT][1...1000]
 	r_platform_flags [INT][0...PLAT_MAX]
