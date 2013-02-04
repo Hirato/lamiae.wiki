@@ -837,7 +837,7 @@ Now that we've managed that, the second most important thing when it comes to li
 
 Now, some of you will notice I used the word "append" there, and be asking "how do I insert items at position n instead." In the past this was laborious, you had to make a new list with the first n elements, add your new stuff, then add the rest of the list onto it, this process was slow and error prone. but the `listsplice` command has since appeared.
 
-`listsplice` takes either 3 or 4 arguments. if a 4th is given, this will truncate the list to that many items. The form of listsplice is `listsplice $oldlist $newitems skip [count]`. A omitted skip value, aka 0, will result in the the equivalent of `concat seven eight nine $list`. Let's have a quick play with it.
+`listsplice` takes either 3 or 4 arguments. The form of listsplice is `listsplice $oldlist $newitems skip [remove]`. If a 4th is given, this will will remove up to the specified amount of elements after the skip. A omitted skip value, aka 0, will result in the the equivalent of `concat seven eight nine $list`. Let's have a quick play with it.
 
 	list = [
 		one	two three four five
@@ -873,7 +873,31 @@ Both of these return the index of the element, provided it has been found. Other
 		echo "There are no elements with two e characters in a row
 	]
 
-Moving on, we now find ourselves at the need to delete items form the list. Unfortunately the facilities to so are rather limited. For more reliable results, you are best off creating a new list without the undesired entries. For everything else, there is `listdel`, which uses the same semantics as `indexof` but is wholly indiscriminate.
+Moving on, we now find ourselves at the need to delete items form the list. The facilities for this were rather limited until recently. There is the slow and manual process of deleting the desired elements yourself. There is also the amptly named `listdel` command, which uses the same semantics as `indexof`, but unlike its non-deleting counterpart, this is wholly indiscriminate. But `listsplice` can also be used for this purpose.
+
+As previously hinted, `listsplice` can be used to remove items from lists. the secret to doing this is to use the `[remove]` argument and optionally pass an empty argument for the new items to insert. As previously stated. the 3rd argument defines a skip, and the 4th argument completely ignores the next n words. for example, `listsplice $list 9 2` will delete the 10th and 11th words, if they exist.
+
+	//in this example, we will delete the third row.
+	//we tell it to skip the first 10 elements, and to delet 5 of them from the 11th onward.
+
+	matrix = [
+		1 0 1 0 1
+		0 1 0 0 1
+		1 0 1 1 1
+		1 1 1 0 1
+		0 0 0 1 0
+	]
+	echo (listsplice $matrix "" 10 5)
+
+	//if formatting is preserved
+	// 1 0 1 0 1
+	// 0 1 0 0 1
+	// 1 1 1 0 1
+	// 0 0 0 1 0
+
+	//else
+	// 1 0 1 0 1 0 1 0 0 1 1 1 1 0 1 0 0 0 1 0
+
 
 Like `indexof` it wants an exact and absolute match for the entry you're removing, but it will remove **all** instances of that entry. Let's assume we had a list of 1's and 0's in a completely random order. Using listdel to remove one of them (so we can change one of them or something), will therefore remove all the 1's, or all the 0's.
 
