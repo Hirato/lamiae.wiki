@@ -85,10 +85,10 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Item degradation
 	* Temporary item buffs
 * HUD
-	Allow identification of faraway targets
-	Allow multiple, store them in a hashtable; makes it possible to save and restore them for situational enhancements
+	* Allow identification of faraway targets
+	* Allow multiple, store them in a hashtable; makes it possible to save and restore them for situational enhancements
 * Savegames
-	generate a "restore" savegame on exit
+	* generate a "restore" savegame on exit, for more roguelike gameplay.
 * Attacks
 	* Delay before weapons/attacks are activated; can sort of be simulated with the charge meter
 	* Trace animation path for melee weapons to determine hit arc and reach.
@@ -106,7 +106,7 @@ If you want to contribute and don't have anything in mind, use this list to find
 
 # Editor
 
-* Always on screen compartments down the right with refactored mini versions of the editing menus
+* Always on screen compartments down the right with refactored mini versions of the editing menus; the cursor can switch between locked and free modes with a press of TAB.
 
 # Engine
 
