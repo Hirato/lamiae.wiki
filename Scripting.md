@@ -6,13 +6,14 @@ Signals are the heart and soul of the scripting system. Scripts define a great m
 
 Signals can be defined via the `r_script_signal` configuration command, as well as `r_script_signal_append` and both are in the form `command "signal" [body]`. For a more detailed explanation on defining signals, see [[Configuration]].
 
-Defined signals when called in the order they're created, if for example I was to call a signal named "foo" and I define it once and appended twice. The initial declaration will be called, followed by the first appended, and then the second.
+Defined signals when called, are done in the order they're created. If for example I was to call a signal named "foo" and I defined and subsequently appended twice. The initial declaration will be called, followed by the first appended, and then the second.
 
 	//numbered in the order of execution.
 	r_script_signal "foo" [ echo 1 ]
 	r_script_signal_append "foo" [ echo 2 ]
 	r_script_signal_append "foo" [ echo 3 ]
 
+`r_script_signal` will override any additions you've made to the relevant signal.
 
 
 Arbitrary signals can be sent from the game at any time, via the command `r_signal`. This allows users to call and send any arbitrary signal to objects in the game world. The command is defined as follows...
@@ -24,7 +25,8 @@ Arbitrary signals can be sent from the game at any time, via the command `r_sign
 	script:
 		r_signal "mysignal" source target 1
 
-The parameters are in the order of the signal's name, who sent it (aka, the `actor` in the execution context), who will receive it, and a boolean which defines if it should propagate downwards.
+The parameters are in the order of the signal's name, who sent it (aka, the `actor` in the execution context), who will receive it, and a boolean which defines if it should propagate downwards. The protptye above gave this an explicit value of 1, You  usually don't want to do this.
+If you leave out the target, the signal is sent to everything, and also to the cutscene subsystem.
 
 The propagation goes in the order of `Map --> Entities --> Inventory/Equipment`.
 
@@ -44,6 +46,8 @@ In addition to user defined signals, there are some reserved signals, these are 
 * hit
 * interact
 * import #
+* resurrect
+* arrived
 
 ### Spawn
 
@@ -82,6 +86,28 @@ This is a signal send to each and every map in turn when you load an old savegme
 \# refers to the gameversion that is being imported to the next revision.
 
 For example, let's say my savegame was made for revision 1 of the game, and it has since advanced to revision 3 and maintained compatibility with revision 1. Upon loading the game, loading will succeed, and then it will send the signal "import 1" to everything, followed by "import 2".
+
+### Resurrect
+Sent whenever an entity respawned at a nearby spawnpoint, this is effectively a player only signal.
+
+### Arrived
+This signal is exclusive to platforms, it is sent whenever it arrives at once of its destination nodes. Among other things, you can use this to freeze the entity for a little bit when it reaches specific nodes.
+You also have access to a variable named `route_tag` which denotes the tag of the platformroute entity you've arrived at.
+
+	//For example...
+
+	r_script_signal arrived [
+		if (>= (indexof "1 3 5 7 9 15" $route_tag0 0 [
+			r_select_platform self [
+				r_platform_flags (&~ $r_platform_flags $PLAT_ACTIVE)
+			]
+			r_sleep 500 [
+				r_select_platform self [
+					r_platform_flags (| $r_platform_flags $PLAT_ACTIVE)
+				]
+			]
+		]
+	]
 
 # References
 
@@ -173,7 +199,7 @@ The following are a list of references you should never set, and this is enforce
 For managing and interacting with reference lists, the following commands are available to you. We'll go over them one by one in the following subsections. These are the general and definitive guide on managing the reference lists.
 
 	r_reftype refname
-	r_clearref (unimplemented)
+	r_clearref
 	r_ref {refname}
 	r_local {refname}
 	r_setref refname newdata

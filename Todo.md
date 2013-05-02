@@ -100,7 +100,7 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Support for spawning particles in script
 	* Taper spawned particles based on distance
 	* Start emitting particles at least some distance away from the player as to avoid blocking his view.
-	
+
 # Lilim
 
 
@@ -111,7 +111,6 @@ If you want to contribute and don't have anything in mind, use this list to find
 # Engine
 
 * Add support for airborne/flying objects
-* Allow rotation of mapmodels around X and Y axis as well
-* Particles entity tags, to work similarly to the light_# tags
+* Allow rotation of mapmodels around X and Y axis as well (todo: physics)
 * Support right click events for the user interface
 
