@@ -90,7 +90,9 @@ The slot definitions will also contain annotations inside braces and square brac
 	[FLOAT][0...1]             - Floating point with a range from 0 to 1.
 	[VEC][0...1][0...1][0...1] - A 3D vector
 	[BOOL]                     - Alias for [INT][0...1]
-	[STRING]                   - A string
+	[STRING][OPT]              - A string - Also used for hashtypes
+	                           - for hash types, the new value is not applied if it's invalid, whilst other types clamp
+	                           - an [OPT]suffix is used for in which "" is an empty value for hashes.
 	[*RO]                      - A read only variant of the above
 
 As for commands, these take parameters, the commands will be annotated with the following symbols
@@ -105,31 +107,13 @@ For those that specify a lower case string as a limit, the respectively named st
 
 <div id="statics" />
 # Statics
-Statics are loaded once and the data stored in memory. Unlike dynamics, there can be no gaps between definitions. Even if it null, it must exist, otherwise this is a fatal error and terminate the game abruptly.
+Statics are loaded once and the data stored in memory. Unlike the dynamics, their existence can be easily and quickly validated. The files can be freely named, but must have a `.cfg` extension. Not having the extension will cause the file to be silently ignored, desiable if you have text documents and things in here.
 
-For example, the sequence `1.cfg 2.cfg 3.cfg 5.cfg` has two gaps, it has no 0, nor a 4; counting starts from 0. Lamiae will warn you about both before it aborts loading the game.
+The files themselves are stored with the name they were given, and are also referenced as such. For example, if a script is available in `null.cfg` this would be stored inside
 
-In addition, you may use hexadecimal numbers and octal numbers, respectively by prefixing the number by `0x` or `0`, for example, `0x000F.cfg`, and `0x0010.cfg` will be interpreted as 15 and 16 respectively.
-It is an error to utilise a duplicate number slot, albeit not a fatal one, eg `7.cfg` `07.cfg` `0x7.cfg` all occupy slot 7, loading will continue as normal and errors will be raised.
+Also keep in mind that there is no order to how they are loaded, it is done in the order the operating system itself hands us the files. So don't make any assumptions about being able to access or tinker with a specific script during the initialisation stage.
 
-It is advised that you stick to decimal, and that you do **NOT** under any circumstances use leading 0's.
-
-Also, there is no guaranteed order of loading for these definitions, they are loaded as they are seen on the filesystem itself.
-For example, consider the following debug output
-
-	DEBUG: executing games/default/scripts/12.cfg for index 12
-	DEBUG: idx = 32, vector has 13; expanding if necessary
-	DEBUG: executing games/default/scripts/32.cfg for index 32
-	DEBUG: idx = 24, vector has 33; expanding if necessary
-	DEBUG: executing games/default/scripts/24.cfg for index 24
-	DEBUG: idx = 27, vector has 33; expanding if necessary
-	DEBUG: executing games/default/scripts/27.cfg for index 27
-	DEBUG: idx = 6, vector has 33; expanding if necessary
-	DEBUG: executing games/default/scripts/6.cfg for index 6
-
-Here we can see that the scripts are loaded in a seemingly random order, first loading 12, then 32, then 24, 27 and finally 6, with the rest following.
-
-If Lamiae crashes or fails to return to the main menu, this is a bug, report it.
+Some validation is also done, if failing it crashes Lamiae, report a bug.
 
 **NOTE:** The categories of the statics below are sorted in the order in which they are evaluated.
 
@@ -166,22 +150,27 @@ Also take heed, you will want to alias the registered categories lest your files
 
 <div id="merchant" />
 ## Merchant
-Merchant definitions defines a single entity's barter prices, as well as their used currency and available store credit. These can be assigned to both containers and critters, it is advisable to attach them to the former. Do note you may put multiple containers and critters under the dominion of the same merchant, they'll share critters and barter prices.
+These are defined in `games/%GAME%/merchants/`.
 
-By default, a merchant cannot trade in the given good, the buy/sell rates need to be set explicitly. Note that the given currency is currently always treated as having a value of 1.
+Merchant definitions defines a single entity's barter prices, as well as their used currency and available store credit. These can be assigned to both containers and critters, it is advisable to attach them to the former. Do note you may put multiple containers and critters under the dominion of the same merchant, they'll share credit and barter prices.
 
-Also note that haggle prices shift towards a centre point with the player's Diplomacy skill, to the point that he buys goods for what he sells them at.
+By default, a merchant cannot trade in the given good, the buy/sell rates need to be set explicitly. Note that the given currency is currently always traded at its raw value.
+
+Also note that haggle prices shift towards a centre point with the player's Diplomacy skill, to the point that he buys goods for what he sells them at. Eg, a rates of .6 and .8 will equalise at .7.
 
 	r_merchant_setrate cat[i] buy[f] sell[f]
 		- buy and sell are multipliers, 1 = full price. The arguments are named in the perspective of the player.
 
-	r_merchant_currency [INT][0...0xFFFF]
+	r_merchant_currency [STRING]
+		- Defines the item that is used as money, not validated
 	r_merchant_credit [INT][0...0xFFFFFF]
 		- defines the amount of money owed to the player.
 
 <div id="scripts" />
 ## Scripts
-These files contain dialogue as well as scripts which are executed when events are triggered (aka, signals are received).
+These are defined in `games/%GAME%/scripts/`.
+
+These files contain dialogue as well as scripts which are executed when events are triggered (aka, signals are received). The script named `null` should be kept empty as it is used as a fallback for entities that try to reference a script that doesn't exist.
 
 For more details on both subsystems, see [[Scripting]]
 
@@ -189,10 +178,12 @@ For more details on both subsystems, see [[Scripting]]
 		- Registers a dialogue node
 	r_script_signal signal[s] script[e]
 	r_script_signal_append signal[s] script[e]
-		- These two define the script to execute when a single is received, the first overrides, and the second adds an auxiliary script.
+		- These two define the script to execute when a signal is received, the first overrides, and the second adds an auxiliary script.
 
 <div id="effects" />
 ## Particle Effects
+These are defined in `games/%GAME%/effects/`.
+
 Particle effect shave multiple uses, these are used for idle effects like swords of fire, spawn particles for status effects, and interact with the weapons, defining the appearance of their trails, as well as those of the projectiles.
 
 
@@ -246,7 +237,7 @@ The following types are viable candidates for use as a particle.
 	PART_SNOW
 	PART_LEAVES
 
-These should not be used as a particle, period.
+These should not be used as a particle in these contexts, period.
 
 	PART_HUD_ICON
 	PART_HUD_ICON_GREY
@@ -257,6 +248,8 @@ These should not be used as a particle, period.
 
 <div id="statuses" />
 ## Status Effect Groups
+These are defined in `games/%GAME%/statuses/`.
+
 These define a series of status effects and bunches them together, hence the name, statusgroup. Each status effect has their own unique properties and durations, but they are treated as a singular unit.
 
 The main reason for this separation was to support 'polymorph" types better, essentially grouping the effect with the changes of your new type.
@@ -274,6 +267,7 @@ The main reason for this separation was to support 'polymorph" types better, ess
 	r_status_icon [STRING]
 	r_status_name [STRING]
 	r_status_description [STRING]
+	r_status_persisteffect [STRING][OPT]
 
 ##### r_status_addgeneric
 The following are valid generic types, invalid types are not reproduced here, but are reproduced in the enums.cfg file.
@@ -340,7 +334,11 @@ The following are valid generic types, invalid types are not reproduced here, bu
 
 <div id="ammo" />
 ## Ammo types
+These are defined in `games/%GAME%/ammo/`.
+
 Essentially this is for letting you define extensible ammo types.
+
+There are three reserved types, they are named `mana`, `health`, `experience`. You can redefine them to name the resources what ever you like. You cannot use these resources in any other maner via ammo, and whilst items can be associated against these, they never checked.
 
 Ammotypes define a group of items that are classified as a single item type, for example, You could define the "Arrow" ammo group, and use to define the different types of arrows for use with recurve and composite bows, both short and long. In addition, you can define "bolts" for crossbows, bullet categories (eg 10mm rounds, with JHP, AP, and other misc variants).
 
@@ -351,7 +349,11 @@ Ammotypes define a group of items that are classified as a single item type, for
 
 <div id="factions" />
 ## Factions
+These are defined in `games/%GAME%/factions/`.
+
 Each creature has a faction, and containers can also be owned by factions.
+
+Factions are loaded in a 2-parts, fist they are parsed to determine which factions exist, and then they are initialised. Therefor you can safely assume that you can reference the other factions from the initialisation scripts, but there is no guarantee that they'll be initiated.
 
 There are helper utilities defined in `data/rpg/utilities.cfg` which making interacting with factions significantly easier, and established some consistency/redundancy rules between them.
 
@@ -360,11 +362,13 @@ There are helper utilities defined in `data/rpg/utilities.cfg` which making inte
 	r_faction_name [STRING]
 	r_faction_logo [STRING]
 	r_faction_base [INT][0...100]
-		- defines the default friendliness to a faction
+		- defines the default friendliness to other factions
 
 <div id="mapscripts" />
 ## Mapscripts
-These work exactly like the script variants, with the caveat that dialogue is not available. Script 0 should be kept as the null script, as unregistered maps default to this.
+These are defined in `games/%GAME%/mapscripts/`.
+
+These work exactly like the script variants, with the caveat that dialogue is not available. The script called "null" should be kept empty, as unregistered maps will default to it.
 
 For more information about signals, consult [[Scripting]] for further details.
 
@@ -373,6 +377,8 @@ For more information about signals, consult [[Scripting]] for further details.
 
 <div id="recipes" />
 ## Recipes
+These are defined in `games/%GAME%/recipes/`.
+
 Recipes define 3 lists of ingredients, catalysts, and products, there are built in rules to allow factoring
 
 The required items to make the items in question are defined as `INGREDIENTS * MUL + CATALYSTS`, and this will produce `PRODUCTS * MUL`, where `MUL` is the factor.
@@ -421,6 +427,7 @@ The dynamics are effectively dynamic templates for the creatures they spawn. The
 
 <div id="items" />
 ## items
+These are defined in `games/%GAME%/items/`.
 
 	r_item_use_new_consumable
 	r_item_use_new_armour
@@ -430,7 +437,7 @@ The dynamics are effectively dynamic templates for the creatures they spawn. The
 	r_item_description [STRING]
 	r_item_mdl [STRING]
 	r_item_quantity [INT][0...0xFFFFFF]
-	r_item_script [INT][0...scripts]
+	r_item_script [STRING]
 	r_item_category [INT][0...categories]
 	r_item_flags [INT][0...ITEM_MAX]
 	r_item_value [INT][0...0xFFFFFF]
@@ -459,7 +466,7 @@ These are the basic commands/slots, and are available to `CONSUMABLE` types and 
 	r_item_use_name [STRING]
 	r_item_use_description [STRING]
 	r_item_use_icon [STRING]
-	r_item_use_script [INT][0...scripts]
+	r_item_use_script [STRING]
 	r_item_use_cooldown [INT][0...0xFFFF]
 	r_item_use_chargeflags [INT][0...CHARGE_MAX]
 
@@ -479,7 +486,7 @@ In addition to the above, these are available for `ARMOUR` types and beyond.
 
 	r_item_use_vwepmdl [STRING]
 	r_item_use_hudmdl [STRING]
-	r_item_use_idlefx [INT][-1...effects]
+	r_item_use_idlefx [STRING][OPT]
 	r_item_use_reqs_strength [INT][0...100]
 	r_item_use_reqs_endurance [INT][0...100]
 	r_item_use_reqs_agility [INT][0...100]
@@ -516,12 +523,12 @@ In addition to the above, the following slots are also available for `WEAPON` ty
 	r_item_use_angle [INT][0...360]
 	r_item_use_lifetime [INT][0...0xFFFF]
 	r_item_use_gravity [INT][-1000...1000]
-	r_item_use_projeffect [INT][-1...effects]
-	r_item_use_traileffect [INT][-1...effects]
-	r_item_use_deatheffect [INT][-1...effects]
+	r_item_use_projeffect [STRING][OPT]
+	r_item_use_traileffect [STRING][OPT]
+	r_item_use_deatheffect [STRING][OPT]
 	r_item_use_cost [INT][0...0xFFFF]
 	r_item_use_pflags [INT][0...P_MAX]
-	r_item_use_ammo [INT][-3...ammotypes]
+	r_item_use_ammo [STRING]
 	r_item_use_target [INT][0...T_MAX]
 	r_item_use_radius [INT][0...0xFFFF]
 	r_item_use_kickback [INT][-0xFFFF...0xFFFF]
@@ -558,13 +565,14 @@ The following flags are available to manipulate projectile behaviour.
 
 <div id="critters" />
 ## Critters
+These are defined in `games/%GAME%/critters/`.
 
 	r_char_name [STRING]
 	r_char_mdl [STRING]
 	r_char_portrait [STRING]
-	r_char_script [INT][0...scripts]
-	r_char_faction [INT][0...factions]
-	r_char_merchant [INT][-1...merchants]
+	r_char_script [STRING]
+	r_char_faction [STRING]
+	r_char_merchant [STRING][OPT]
 	r_char_health [FLOAT]
 	r_char_mana [FLOAT]
 	r_char_base_level [INT][1...1000]
@@ -670,10 +678,11 @@ The following flags are available to manipulate projectile behaviour.
 
 <div id="obstacles" />
 ## Obstacles
+These are defined in `games/%GAME%/obstacles`.
 
 	r_obstacle_mdl [STRING]
 	r_obstacle_weight [INT][0...0xFFFF]
-	r_obstacle_script [INT][0...scripts]
+	r_obstacle_script [STRING]
 	r_obstacle_flags [INT][0...OBS_MAX]
 
 ##### r_obstacle_flags
@@ -683,24 +692,32 @@ The following flags are available for object types.
 
 <div id="containers" />
 ## Containers
+These are defined in `games/%GAME%/containers/`.
+
 	r_container_mdl [STRING]
 	r_container_name [STRING]
-	r_container_faction [INT][-1...factions]
-	r_container_merchant [INT][-1...merchants]
+	r_container_faction [STRING][OPT]
+	r_container_merchant [STRING][OPT]
 	r_container_capacity [INT][0...0xFFFF]
-	r_container_script [INT][0...scripts]
+	r_container_script [STRING]
 	r_container_lock [INT][0...100]
 	r_container_magelock [INT][0...100]
 
 <div id="platforms" />
 ## Platforms
+These are defined in `games/%GAME%/platforms/`.
+
 	r_platform_addroute from[i] to[i]
 		- from and to refer to the tag parameter of a "platformroute" entity.
 		You can safely use the same 'from' tag multiple times.
+	r_platform_delroute from[i] to[i]
+		- like r_platform_addroute, but removed the link of the from point towards the to point.
+	r_platform_clearroutes
+		- Clears all route information on the platform.
 	r_platform_mdl [STRING]
 	r_platform_speed [INT][1...1000]
 	r_platform_flags [INT][0...PLAT_MAX]
-	r_platform_script [INT][0...scripts]
+	r_platform_script [STRING]
 
 ##### r_platform_flags
 The following flags are available for platforms.
@@ -710,11 +727,12 @@ The following flags are available for platforms.
 
 <div id="triggers" />
 ## Triggers
+These are defined in `games/%GAME%/triggers/`.
 
 	r_trigger_mdl [STRING]
 	r_trigger_name [STRING]
 	r_trigger_flags [INT][0...TRIG_MAX]
-	r_trigger_script [INT][0...scripts]
+	r_trigger_script [STRING]
 
 ##### r_trigger_flags
 
