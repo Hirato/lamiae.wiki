@@ -68,6 +68,8 @@ If you want to contribute and don't have anything in mind, use this list to find
 
 * Triggers
 	* Allow defining an arbitrary volume, in which if an entity is detected, a signal will be invoked.
+* Platforms
+	* Allow the movement target to be explicitly set and queried.
 * Status effects
 	* Status effect to adjust size
 	* Grant certain targets some immunities; eg no polymorphing that crate into a sheep!
