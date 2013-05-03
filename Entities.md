@@ -35,7 +35,7 @@ Empty entities are deleted when their focus is lost, as well as on map save. If 
 		attr5: Flags
 		attr6: light_# script tag
 
-The Radius can be a value from 0 to well beyond, **0 is a special value meaning "infinite"**, which means there is no attenuation done base on distance. This fact meant that these lights were historically used to make sunlight.
+The Radius can be a value from 0 to well beyond. None of the numbers are considered special, but values `<= 0` are considered to be off. Historically the value of 0 was used to create sunlight, if you have any of these lights, consider changing them into a proper sunlight
 
 RGB values can be positive to add light to the region, or negative to drain light from the region. The produced light is clamped to prevent it from washing out the world in white. **Note that RGB values of (0, 0, 0), while invisible, will still do full cost shadow passes**
 
@@ -50,20 +50,17 @@ The following flags are available for use with the light entities. To use them, 
 
 The light script goes by the form `light_1 = [result [64 255 0 0]]` and is only considered when attr6 is non-zero. The script is executed and the results are cached between frames. Up to 4 values can be provided, any extras are ignored and silently dropped, and these respectively override the associated light's radius and RGB values if present.
 
-One very important thing to note with the `light_#` scripts. If you're using this to turn lights on and off, do NOT use the value 0 for the radius, or (0, 0, 0) for the RGB colours. The reasons for this are explained above, but the short of it is, they won't turn off the lights, or they will do it wrong. It is safer to use value 1 for the radius.
+One very important thing to note with the `light_#` scripts. If you're using this to turn lights on and off, do NOT use (0, 0, 0) for the RGB colours. The reasons for this are explained above, but the short of it is, they won't turn off the lights!
 
 See also: Spotlight
 
 ## Map model
 	mapmodel:
-		attr1: Yaw
-		attr2: Index
-		attr3: Trigger Type
-		attr4: Tag, and level_trigger_# script tag
-		attr5: Trigger Radius
-		attr6: Colour (broken)
-
-Note that attributes 3, 4, and 5, are leftover relics from the FPS game component that comes with the cube 2 engine and do nothing in Lamiae.
+		attr1: Model
+		attr2: Yaw
+		attr3: Pitch
+		attr4: Roll
+		attr5: Size
 
 ## Player start
 	playerstart:
@@ -82,7 +79,7 @@ Radius overrides the radius as defined by `envmapradius`, There's no limit, but 
 
 Size overrides the size as defined by `envmapsize`, and can be **within the range of 4 to 9**. The value is otherwise clamped.
 
-Blur enabled either a 3x3 or a 5x5 blur on the envmap texture. This is basically there to reduce aliasing.
+Blur enables either a 3x3 or a 5x5 blur on the envmap texture. This is basically there to reduce aliasing.
 
 ## Particles
 	particles:
@@ -94,10 +91,13 @@ Blur enabled either a 3x3 or a 5x5 blur on the envmap texture. This is basically
 		attr6: ???
 		attr7: ???
 		attr8: ???
+		attr9: particles_# tag
 
 The effects of attributes 2-8 vary wildly based on the value of the type. You can find a description of them and their effects below.
 
 The other varies wildly and is inconsistent across types. Use the F3 quickedit menu or the text helper to your advantage. Also remember that by default the particles will be drawn as you're editing, so you'll see the effects reflected in real time.
+
+The `particles_#`tag acts very much the same as the `light_#` tag, if not-zero, these will override up to the first 8 attributes for the particles entity.
 
 ### Plume (0-2)
 	Types:
@@ -114,6 +114,7 @@ The other varies wildly and is inconsistent across types. Use the F3 quickedit m
 		attr6: Velocity
 		attr7: Fade-Time
 		attr8: Gravity
+		attr9: particles_# tag
 
 Type 0 is a combination of both 1 and 2, and spawns the respective particles with suitable defaults.
 
@@ -133,6 +134,9 @@ Note that Gravity refers to ticks. lowers gravity levels like 1 or -1 will cause
 		attr4: Fade-Time
 		attr5: Scale
 		attr6: Gravity
+		attr7: -
+		attr8: -
+		attr9: particles_# tag
 
 Orientation is a value from 0-5, and it aligns the emission vector along an axis, going a certain direction from the entity. The axis are as follows.
 
@@ -152,6 +156,12 @@ Orientation is a value from 0-5, and it aligns the emission vector along an axis
 		attr1: Type
 		attr2: Radius
 		attr3: Colour
+		attr4: -
+		attr5: -
+		attr6: -
+		attr7: -
+		attr8: -
+		attr9: particles_# tag
 
 
 
@@ -165,6 +175,11 @@ Orientation is a value from 0-5, and it aligns the emission vector along an axis
 		attr2: Percentage
 		attr3: Primary Colour
 		attr4: Secondary Colour
+		attr5: -
+		attr6: -
+		attr7: -
+		attr8: -
+		attr9: particles_# tag
 
 Note that the secondary colour is only used with the Versus variety.
 
@@ -177,6 +192,11 @@ Note that the secondary colour is only used with the Versus variety.
 		attr2: part_text_# Tag
 		attr3: Colour
 		attr4: Scale
+		attr5: -
+		attr6: -
+		attr7: -
+		attr8: -
+		attr9: particles_# tag
 
 part_text_# is the name of an alias containing a text string. The string is not executed and is displayed verbatim.
 
@@ -199,6 +219,7 @@ part_text_# is the name of an alias containing a text string. The string is not 
 		attr6: Scale
 		attr7: Velocity
 		attr8: Gravity
+		attr9: particles_# tag
 
 #### Orientation
 Orientation types have the orientation/effect field set to something below 256. Much like the effects describes for types 3-4. Attributes 5 and 7 are unused for this type.
@@ -242,6 +263,10 @@ Additionally, Flare/Lighting types interact really poorly with Velocity and Grav
 		attr3: Green
 		attr4: Blue
 		attr5: Size
+		attr6: -
+		attr7: -
+		attr8: -
+		attr9: particles_# tag
 
 The type is essentially a bitwise function, bit 1 turns on sparkle, bit 2 registers it as a "sun", aka gives it a fixed size.
 
@@ -279,8 +304,13 @@ These serve as destination markers for the `r_teleport` command, for more inform
 
 Multiply the given velocities by 10, and this is the velocity added to any entity that comes within its radius. There is a brief cooldown period to avoid rapid and deadly acceleration.
 
-## Checkpoint (Unimplemented)
-This entity is currently not functional.
+## Checkpoint
+	checkpoint:
+		attr1: Yaw
+		attr2: Tag
+		attr3: Radius
+
+If you hit one of these entities, the checkpoiint will be explicitly set to respawn you here.You can set this manually with the `setcheckpoint map tag` command.
 
 ## Spawn
 	spawn:

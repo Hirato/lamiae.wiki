@@ -81,7 +81,7 @@ As for querying the values for the various slots, earlier revisions defined supp
 
 They've been altered to function similarly to variables, for example, `echo $r_char_mdl` will print the selected character object's model, and `r_char_mdl` will print it to screen using the standard means for variables.
 
-The old deprecated form would look as such: `echo (r_char_mdl_get)`
+The old deprecated form would look as such: `echo (r_char_mdl_get)` - This form isn't available in Lamiae.
 
 
 The slot definitions will also contain annotations inside braces and square brackets, the annotations are as follows.
