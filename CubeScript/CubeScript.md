@@ -94,7 +94,7 @@ Anything except a number can be set to an alias, so you could set the most crazy
 				echo "stuff"
 			]
 
-This alias's name contains new lines and whitespace and is completely legal within CubeScript, it will be read as `my^n^talias^n^t^t"`. See the [Strings](#strings) section for move information of what that means.
+This alias's name contains new lines and whitespace and is completely legal within CubeScript, it will be read as `my^n^talias^n^t^t`. See the [Strings](#strings) section for move information of what that means.
 
 <div id="lookups" />
 ### Lookups
@@ -126,9 +126,9 @@ You can also specify string literals to lookup, for more information on the make
 
 **If you're new to CubeScript, the rest of this section will likely fly over your head.** It's advisable that you familiarise yourself with the other parts of CubeScript before venturing forth.
 
-`@` is a macro token, and is one of CubeScript's many very Lispy features. It is very useful for generating code... from code. It works on the principles of substitution and nesting (see [Blocks](#blocks)). `@` tokens can also be multiplied to raise the level of nesting at which substitution will take place, only `[]` blocks raise the nesting level. It is an error to have more `@` tokens than there are nesting levels.
+`@` is a macro token, and is one of CubeScript's many very Lispy features. It is very useful for generating code... from code. It works on the principles of substitution and nesting (see [Blocks](#blocks)). `@` tokens can also be compounded to raise the level of nesting at which substitution will take place, only `[]` blocks raise the nesting level. It is an error to have more `@` tokens than there are nesting levels.
 
-`@` quite literally substitutes its contents into what you're calling, and with enough nesting of the tokens, you can even have the result be permanent
+`@` is a literal substitution into the code being executed. With enough tokens it is possible to make the results permanent.
 
 	myalias = 10
 	foo = [
@@ -136,9 +136,10 @@ You can also specify string literals to lookup, for more information on the make
 	]
 	myalias = 5; foo
 
-The above for example permanently substitutes 10 into foo, running foo will always echo 10 onto the screen, despite changing it to 5 immediately after. This is a very useful feature, as it allows you to add in persisting data where it might change, for example, the `sleep` command, the contents of its body argument are very much based on the state of the game upon its time of execution.
+The above for example permanently substitutes 10 into foo, running foo will always echo 10 onto the screen, despite changing it to 5 immediately after. This is a very useful feature, as it allows you to add persisting data where it is vital they don't change, for example, the `sleep` command, the contents of its body argument are very much based on the state of the game upon its time of execution.
 
-	//Every iteration here will print either 9 or 10, provided i hasn't changed in the interim.
+	//Every iteration here will print whatever i is at the time of execution.
+	//It can be anything; even nothing.
 	loop i 10 [
 		sleep (* $i 100) [
 			echo $i
@@ -152,7 +153,7 @@ The above for example permanently substitutes 10 into foo, running foo will alwa
 		]
 	]
 
-As a general rule, if you're scripting something with deferred execution that depends heavily in the context its run in, use `@` to substitute the values.
+As a general rule, if you're scripting something with deferred execution that depends heavily upon the context it has been deferred from, use `@` to substitute the values.
 
 `@` can also be used for concatenation, the parser isn't too discriminatory with where you put them, as long as there is enough nesting for all the tokens. Take the above example using `$` to lookup the aliases, `arg1`, `arg2`, etc, in order. We can rewrite this in CubeScript by using blocks and the substitution powers of `@`. As a side effect, code is generally much shorter and somewhat faster through the use of `@` over calling `concatword`, whether one or the other is more readable is up to you.
 
@@ -303,7 +304,11 @@ There are several loops available, you have basic ones like `loop` and `while`, 
 	loopwhile id num [cond] [body]
 	loopconcat id num [body]
 	loopconcatword id num [body]
+	looplistconcat id $list [body]
+	looplistconcatword id $list [body]
 	looplist id $list [body]
+	looplist2 id1 id2 $list [body]
+	looplist3 id1 id2 id3 #list [body]
 	loopfiles id directory extension [body]
 
 ### loop
@@ -342,25 +347,29 @@ loopwhile is a combination of the above two loops, it end the loop when either *
 
 This is the **ONLY** loop which can be terminated early.
 
-### loopconcat and loopconcatword
+### loopconcat and loopconcatword + lists
 
-`loopconcatword` is basically the exact same as `loopconcat`, with the exception that `loopconcat` adds a space between list items. Essentially `loopconcat`'s purpose is to generate a list, the body generates a string which is then appending onto the end of a string, which it returns once it's done looping. Let's say we wanted it to calculate all the squareroots of the numbers 1 through 10, we can write the following.
+`loopconcatword` is basically the exact same as `loopconcat`, with the exception that `loopconcat` adds a space between list items. Essentially `loopconcat`'s purpose is to generate a list, the body generates a string which is then appending onto the end of a string, which it returns once it's done looping.
+
+`looplistconcat` and `looplistconcatword` also exist to produce the same effect but from a list.
+
+Let's say we wanted it to calculate all the squareroots of the numbers 1 through 10, we can write the following.
 
 	//1.0 1.414214 1.732051 2.0 2.236068 2.44949 2.645751 2.828427 3.0 3.162278
-	echo the squareroots of the numbers 1-10 are: (loopconcat i 10 [
+	// we store it in a list here to demonstrate looplistconcat later on.
+	squares = (loopconcat i 10 [
 		sqrt (+ $i 1)
 	])
 
-	// alternative version using pretty list with more presentable output.
-	// 1.0, 1.414214, 1.732051, 2.0, 2.236068, 2.44949, 2.645751, 2.828427, 3.0, and 3.162278
+	// we use prettylist to pretty up the printing
+	echo the squareroots of the numbers 1-10 are: (prettylist $squares and)
 
-	echo the squareroots of the numbers 1-10 are: (prettylist (loopconcat i 10 [
-		sqrt (+ $i 1)
-	]) and)
+	// we now calculate the originals with the new list
+	echo (prettylist (looplistconcat n $squares [ pow 2 $n ]) and)
 
-As mentioned, `loopconcatword` works identically, except for the fact that whitespace is not implicitly added between elements. You will need to manage them and you are solely responsible for it.
+As mentioned, the `concatword` variants work identically, except for the fact that whitespace is not implicitly added between elements. You will need to manage them and you are solely responsible for it.
 
-### looplist
+### looplist[23]
 
 This command takes an id and a list, and iterates through the list by setting the id to each list item in turn. This is much faster than using a traditional loop and dereferencing the list, but you will also lack access to an iterator. Technically it would be cheaper to maintain a separate iterator via this mechanism if you required one, as you wouldn't need to pass and parse a large list every time.
 
@@ -378,6 +387,11 @@ This command takes an id and a list, and iterates through the list by setting th
 		//this `at` by the way, is the bottleneck
 		echo (at $[my list] $i)
 	]
+
+`looplist2` and `looplist3` work similarly, but advance 2 and 3 elements respectively per iteration. The typical use case for such iteration is when having the list setup with key-value(-value) sets.
+
+	list = [ key value key2 value2 key3 value3 ]
+	looplist2 key value $list [ echo key is (escape $key) and value is (escape $value) ]
 
 For more information on handling lists, see the [List Management](#lists) section.
 
@@ -696,9 +710,7 @@ There are two types of blocks in CubeScript, ones denoted by `[]` and ones denot
 
 Both these types permit nesting and can be nested inside the other, keep in mind that they cannot terminate the other, ie `[)` or `(]` is an error.  Both of these can also contain a series of statements that span multiple lines, but the rule in which a newline serves as an end of statement indicator still applies. Statements can also be prematurely ended with a `;` character.
 
-Also note that the final statement in a block determines its return value, or result, and that it is impossible for a block to cease execution early. Once a block started execution, it will execute right until the end, CubeScript has no commands which are functionally equivalent to the `break` and `continue` of most imperative  programming languages.
-
-Another very important feature to take note of, the last statement on a block determines its return value. Both of these block types allow multiple statements. And that it is impossible in CubeScript to terminate a block early.
+Also note that the final statement in a block determines its return value, or result, and that it is impossible for a block to cease execution early. Once a block started execution, it will execute right until the end, CubeScript has no commands which are functionally equivalent to the `break`, `continue` or `return` of most imperative  programming languages.
 
 The first unique feature of the `()` brackets is that they are executed as soon as the statement they are part of is executed, and their results are substituted in before execution of the statement itself takes place.
 
@@ -790,7 +802,7 @@ The final feature of the `[]` blocks is also one of its more useful ones. There 
 <div id="lists" />
 ## List management
 
-Lists are CubeScript's innate means of storing collections of elements. As you can store even additional lists in the list, recursing as deep as you wish, it's quite accurate to compare these to the lists in LISP. The basic form of a list is an alias with one more more elements in it. Yes, even `a = 5` is a list of one element, and even `b = "this is totally a string"` is a list of 5 elements.
+Lists are CubeScript's innate means of storing collections of elements. As you can store even additional lists in the list, recursing as deep as you wish, it's quite accurate to compare these to the lists in LISP. The basic form of a list is an alias with one or more elements in it. Yes, even `a = 5` is a list of one element, and `b = "this is totally a string"` a list of 5 elements.
 
 	list = [
 		one	two three
@@ -838,15 +850,18 @@ Now that we've managed that, the second most important thing when it comes to li
 
 Now, some of you will notice I used the word "append" there, and be asking "how do I insert items at position n instead." In the past this was laborious, you had to make a new list with the first n elements, add your new stuff, then add the rest of the list onto it, this process was slow and error prone. but the `listsplice` command has since appeared.
 
-`listsplice` takes either 3 or 4 arguments. The form of listsplice is `listsplice $oldlist $newitems skip [remove]`. If a 4th is given, this will will remove up to the specified amount of elements after the skip. A omitted skip value, aka 0, will result in the the equivalent of `concat seven eight nine $list`. Let's have a quick play with it.
+`listsplice` takes 4 arguments. The command is of the form `listsplice $olditems $newitems skip [remove]`. It works like this, it takes the old list and skips the first `skip` elements, at this point it inserts the `newitems`. It then removes the next n elements specified by `[remove]` from the original list and append whatever remains. If remove is bigger than the number of elements left over, it will silently stop when it reaches the end.
+
+Essentially the new list it produces is of this form: `[skipped elements] [new elements] [removed elements] [remaining elements]`
 
 	list = [
-		one	two three four five
+		one two three four 5
 		six seven eight nine ten
 	]
 
-	//let's add nine and three quarters to the list after 9 and before 10
-	list = (listsplice $list 9.75 9)
+	//For this example we /accidentally/ wrote 5 as a number
+	//We'll use listsplice here to replace it with a word
+	list = (listsplice $list [five] 5 1)
 
 Next up on the topic of lists is finding elements in them. Unless you'd like to manually go through them with iteration and loops, you have two commands available depending on your needs.
 
@@ -856,12 +871,17 @@ The second command for finding things in the list is the command listfind, this 
 
 Both of these return the index of the element, provided it has been found. Otherwise it returns an invalid index, specifically -1, therefore you would use `>= (listfind ...) 0` to determine if the search was successful. Let's use these commands to search for some things in the previous lists.
 
+There are also `listfind=`, `listfind=f`, and `listfind=s` commands available. These are equivalent to using listfind with the `=`, `=f`, and `=s` operators respectively, and require you to give an element, as opposed to a script body. Unlike the original, these variants also take an optional skip value, which lets you start searching from a specific element onwards, allowing you to easily ignore multiple hits, or to quickly parse the list for all matches.
+
 	list = [
 		one	two three
 		four five six
 	]
 
 	ind = (indexof $list "five");
+
+	//alternative way with listfind=s, which starts looking from "four' onwards
+	//ind = (listfind=s $list "five" 3)
 	echo The position of "five" is $ind
 
 
@@ -874,12 +894,30 @@ Both of these return the index of the element, provided it has been found. Other
 		echo "There are no elements with two e characters in a row
 	]
 
-Moving on, we now find ourselves at the need to delete items form the list. The facilities for this were rather limited until recently. There is the slow and manual process of deleting the desired elements yourself. There is also the amptly named `listdel` command, which uses the same semantics as `indexof`, but unlike its non-deleting counterpart, this is wholly indiscriminate. But `listsplice` can also be used for this purpose.
 
-As previously hinted, `listsplice` can be used to remove items from lists. the secret to doing this is to use the `[remove]` argument and optionally pass an empty argument for the new items to insert. As previously stated. the 3rd argument defines a skip, and the 4th argument completely ignores the next n words. for example, `listsplice $list 9 2` will delete the 10th and 11th words, if they exist.
+If your list is effectively an associative key table, you can use `listassoc` and variants, `listassoc=`, `listassoc=f`, and `listassoc=s` to look up the corresponding element; do note that this works only in a key + 1 element setup, like so.
+
+	foods = [
+		potato	vegetable
+		carrot	vegetable
+		apple	fruit
+		bread	grain
+		bacon	meat
+	]
+
+
+`listassoc` takes the form of `listassoc id $list [body]`, and the variants the form `listassoc## $list value`. If we wanted to for example look up the classification of carrot as per the above list, we would write it as follows
+
+	echo (listassoc id $foods [=s $id carrot])
+	echo (listassoc=s $foods carrot)
+
+
+Moving on, we now find ourselves at the need to delete items form the list. The facilities for this were rather limited until recently. There is the slow and manual process of deleting the desired elements yourself. There is also the amptly named `listdel` command, which accepts a list of elements which it indiscriminantly removes from the given list. For more controlled deletion, `listsplice` should be used.
+
+As previously shown, `listsplice` can be used to remove items from lists. the secret to doing this is to use the `[remove]` argument and pass an empty argument for the new items to insert. As previously stated. the 3rd argument defines a skip, and the 4th argument completely ignores the next n words. for example, `listsplice $list () 9 2` will delete the 10th and 11th words, if they exist.
 
 	//in this example, we will delete the third row.
-	//we tell it to skip the first 10 elements, and to delet 5 of them from the 11th onward.
+	//we tell it to skip the first 10 elements, and to delete 5 of them from the 11th onward.
 
 	matrix = [
 		1 0 1 0 1
@@ -900,31 +938,42 @@ As previously hinted, `listsplice` can be used to remove items from lists. the s
 	// 1 0 1 0 1 0 1 0 0 1 1 1 1 0 1 0 0 0 1 0
 
 
-Like `indexof` it wants an exact and absolute match for the entry you're removing, but it will remove **all** instances of that entry. Let's assume we had a list of 1's and 0's in a completely random order. Using listdel to remove one of them (so we can change one of them or something), will therefore remove all the 1's, or all the 0's.
+Like `indexof`, `listdel` wants an exact match, but unlike `indexof` you give the command a list. It will remove **any** and **all** matching instances from the list. An easy trick to escape an element that could be read as a list, eg a string, is to wrap it like so: `listdel $mylist (concatword "[" $myelement "]")`. Whitespace isn't preserved; a new list is generated without the offending elements.
+
+For this example we will use a 5x5 matrix with the elements 0, 1, and 2 random placed. We will be removing 0 and 2 for this example.
 
 	matrix = [
-		1 0 1 0 1
-		0 1 0 0 1
-		1 0 1 1 1
-		1 1 1 0 1
-		0 0 0 1 0
+		0 1 2 2 1
+		1 2 2 1 0
+		0 0 1 1 2
+		1 1 1 1 0
+		2 0 1 2 1
 	]
-	echo (listdel $matrix 1)
+	echo (listdel $matrix [1 2])
 
-	// 0 0
-	// 0 0 0
-	// 0
-	// 0
-	// 0 0 0 0
+	//note that listdel does NOT preserve whitespace
+	// 1 1
+	// 1 1
+	// 1 1
+	// 1 1 1 1
+	// 1 1
 
-As for making a new list without certain elements, you don't have to iterate through the whole list, there is a much more efficient way of doing that, there is a command named `sublist`. Taking 3 arguments, it cuts out a section of a list, so effectively we're cutting out all the unwanted bits by making a new list by extracting two lists around that.
+There is also the sublist command, you use this command to extract portions of a list, this can in fact be used to extract two lists around the offending elements and assembling it to simulate an inefficient listsplice. `sublist` is best use if you need to extract a contiguous area of elements to act upon, such as a key with multiple elements setup.
+
+	//an example of said list.
+	list = [
+		key item item item item
+		key2 item item item item
+	]
+
+`sublist` takes 3 arguments, first is of course, the list you wish to act upon, the second is where to start extracting a portion of the list, an argument of 0 corresponds to the start. the third is how many elements to go for. Generally speaking, `listsplice` is easier and faster to utilise to this end.
 
 	// The thing to note here, is that we want to cut the first list from
 	// 0...index and the second from index+1 onwards, so if we know where the
 	// element is, we can remove it, no problem!
 
 	list = [
-		one	two three THREE
+		one two three THREE
 		four five six
 	]
 
