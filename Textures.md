@@ -275,11 +275,11 @@ Also keep in mind that this has no visible effect if the geometry is NOT within 
 `texrefract` takes 4 arguments, in order, the first is a coefficient to define refraction strength, followed by 3 arguments to adjust the colour of refracted content.
 
 ### smoothgroups
-Set via `texsmooth`, the command takes two parameters, the first defines the smooth group this texture is to be a part of, the second defines the smoothing angle. This affects normal generation for shadowing. Lower angles generally correspond with coarser/sharper shading.
+Set via `texsmooth`, the command takes two parameters, the first defines the smooth group this texture is to be a part of, the second defines the smoothing angle.
+
+The given angle overrides the `lerpangle` for the texture for the purposes of generating normals; Low values correspond with sharper/coarser shading whilst high values to smoother shading.
 
 A value of less than 0 will use ther current value of the smoothgroup. `smoothangle` can also be used with the same syntax to explicitly set the smoothgroup's smoothing angle; this will not associate it with any textures though.
-
-smoothgroups are used to override the `lerpangle` for certain textures, this controls how smooth or coarse shading is on the associated textures when normals have been generated.
 
 Do note that smoothing is not applied on smoothgroup boundaries. This could for example be used to give a wall a high smoothing value, whilst still maintaining harsh boundaries against the floor and ceiling.
 
