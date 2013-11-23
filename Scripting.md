@@ -32,15 +32,16 @@ The propagation goes in the order of `Map --> Entities --> Inventory/Equipment`.
 
 ## Reserved Signals
 
-In addition to user defined signals, there are some reserved signals, these are called by the game itself over time and should not be used for user signals which do things like open doors when a quest get completed.
+In addition to user defined signals, there are some reserved signals, these are called by the game itself over time, and users should therefore avoid passing them about for their own sanity.
 
 * spawn
 * collide
 * update
 * ai update  (yes, there's a space)
 * load
+* enter
 * attacksound (note, hack)
-* level
+* level (scripted)
 * equip
 * death
 * hit
@@ -67,6 +68,9 @@ This is meant to reduce the frequency of AI Updates especially as they're fully 
 
 ### Load
 This signal is sent to a map when it is loaded for a first time. Maps with the `MAP_VOLATILE` flag can receive this one multiple times. This signal does not recurse.
+
+### Enter
+This signal is sent to a map whenever it is loaded. It does not recurse. It is ideal to use this to track any state changes.
 
 ### Attack Sound (hack)
 

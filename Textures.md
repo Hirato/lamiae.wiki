@@ -32,12 +32,15 @@ The normals are used for refractions and for generating additional wave distorti
 * n - The normal map.
 * z - Heightmap (grayscale), this replaces the alpha channel of the normal map!
 * g - glow texture.
-* e - This is used to explicitly set an envmap. The path is identical to a skybox's.
+* e - Optional; Used to explicitly set an envmap.
 * s - specularity map (grayscale) - defines the shininess of textures.
 
 The texture command takes the format `texture type path [rotation] [x-offset] [y-offset] [scale]`, the additional properties default to 0 and can be individually set after the fact.
 
 Worth noting, is that texture does NOT clamp scale between 0.125 and 8, allowing greater and smaller sizes.
+
+
+Also note that the environment map slot does not need to be specified. When omitted, the texture will instead reflect the skybox, or permitting, use a nearby `envmap` entity as its source.
 
 ## Shaders
 When configuring textures, you can utilise assorted shaders with the `setshader` command, and further configure it with `shaderparam` commands. You could use this for example to alter pulse glow frequency.
@@ -45,10 +48,10 @@ When configuring textures, you can utilise assorted shaders with the `setshader`
 ### Available Parameters
 
 #### glowcolor
-Defines a colour multiplier for glowmap textures, allowing for easy adjustment of the colour. The values are not clamped.
+Defines a colour multiplier for glowmap textures, allowing for easy adjustment of the colour. The colour isn't clamped.
 
 #### pulseglowcolor
-For pulse shaders, defines the colour the glowmap will gradually shift to (and back). The colour  isn't clamped.
+For pulse shaders, defines the colour the glowmap will gradually shift to (and back). The colour isn't clamped.
 
 #### pulseglowspeed
 A value in hertz of how often pulseglow shaders will transition from the original colour to the pulsecolour and back. High values lead to flickering.
@@ -57,10 +60,10 @@ A value in hertz of how often pulseglow shaders will transition from the origina
 Multiplies the colours of environment maps.
 
 #### triplanarbias
-????
+Adjusts the blending factor of side faces against the top and bottom faces. Each value corresponds to its respective axis.
 
 #### specscale
-Multiplies the shininess of the texture in correspondence to light sources.
+Multiplies the shininess of the texture in correspondence to light sources. The value isn't clamped and is defined per colour.
 
 #### parallaxscale
 Adjusts the 3D effect of a texture with a valid heightmap. The first parameter defines how much the surface looks like it's coming out of the ground, and the second how deep it looks to go.
@@ -87,14 +90,23 @@ Parameters
 * glowcolor (1, 1, 1)
 
 #### pulseglowworld
-
-
-#### envworld
-Used for drawing reflective on a simple diffuse texture.
+Renders a pulsing glowmap atop a diffuse texture.
 
 Textures
 * 0 - Diffuse
-* e - Environment Map
+* g - Glowmap
+
+Parameters
+* glowcolor (1, 1, 1)
+* pulseglowspeed (1)
+* pulseglowcolor (0, 0, 0)
+
+#### envworld
+Used for drawing reflections on a simple diffuse texture.
+
+Textures
+* 0 - Diffuse
+* e - Environment Map (Optional)
 
 Parameters
 * envscale (1, 1, 1)
@@ -104,7 +116,7 @@ Parameters
 Textures
 * 0 - Diffuse
 * g - glowmap
-* e - Environment Map
+* e - Environment Map (Optional)
 
 Parameters
 * envscale (1, 1, 1)
@@ -115,7 +127,7 @@ Parameters
 Textures
 * 0 - Diffuse
 * g - glowmap
-* e - Environment Map
+* e - Environment Map (Optional)
 
 Parameters
 * envscale (1, 1, 1)
@@ -124,19 +136,19 @@ Parameters
 * pulseglowcolor (0, 0, 0)
 
 #### triplanerworld
-????
+Blends the top and bottom surfaces of a cube with the sides. The effect is more pronounced with curved geometry. `triplanarbias` influences the amount of blending done on each axis.
 
 Textures
-* None?
+* None
 
 Parameters
 * triplanarbias (0.3, 0.3, 0.3)
 
 #### triplanerdecalworld
-????
+Like triplanarworld, except the top and bottom surfaces are replaced with the decal texture.
 
 Textures
-* d? - decal overlay?
+* decal overlay - set via texdecal or vdecal
 
 Parameters
 * triplanarbias (0.3, 0.3, 0.3)
@@ -147,14 +159,26 @@ The bumpmap enabled shaders have many variants, The variants can be summarised v
 
 	[triplaner[decal]]bump[env][spec[map]][parallax[[pulse]glow]world
 
+	// a few valid examples
+	bumpparallaxworld
+	triplanardecalbumpenvworld
+	bumpenvspecmappulseglowworld
+
+The bumpvariant shaders also introduce 3 new mutations.
+
+First up is `spec` and `specmap`. These two give textures specularity, the difference is that `specmap` uses the diffuse texture's alpha channel to determine specularity, whilst `spec` requires you to specify a specularity texture.
+
+Secondly is `parallax` which enables parallax mapping. It's an effect which uses a grayscale texture to distort the result, so that some parts seem further or closer than they actually are.
+
+
 Triplanar Textures
-* None?
+* None
 
 Triplaner Parameters
 * triplanarbias (0.3, 0.3, 0.3)
 
 Triplanardecal Textures
-* 1? - Decal overlay?
+* Decal Overlay - set via `texdecal` or `vdecal`.
 
 Triplanardecal Parameters
 * triplanarbias (0.3, 0.3, 0.3)
@@ -166,7 +190,7 @@ Bump Parameters
 * None
 
 Env Textures
-* e - Optional environment map
+* e - Environment map (Optional)
 
 Env Paramaters
 * envscale (1, 1, 1)
@@ -175,10 +199,10 @@ Spec Textures
 * s - specularity map
 
 Spec Paramaters
-* specscale (6, 6, 6)
+* specscale (1, 1, 1)
 
 Specmap Textures
-* s - specularity map
+* 0 - Diffuse (uses alpha channel)
 
 Specmap Paramaters
 * specscale (6, 6, 6)
@@ -207,15 +231,34 @@ Pulseglow Parameters
 ## Properties
 
 ### grass
+Set via `texgrass`, you give a path to a grass texture, which is ideally approximately `512x64` at most, and only tiles horizontally (if at all). This texture is used to render grass upon the surface when grass rendering is enabled.
+
 ### scroll
+Set via `texscroll`, you give it two coordinates, which define how fast the texture scrolls in horizontal and vertical directions. The given values define how many times the texture will wrap in each direction per second; This means bigger texture scroll faster and smaller ones slower.
+
 ### offset
+Set via `texoffset`, takes an X, Y pair. These values define the exact amount of pixels to shift the texture.
+
 ### rotation
+Set via `texrotate`, let's you specify from a list of 6 transforms, as follows.
+
+	0 - Normal
+	1 - 90-deg clockwise
+	2 - 180-deg clockwise
+	3 - 270-deg clockwise
+	4 - horizontal flip
+	5 - vertical flip
+
 ### scale
+Set via `texscale`, you can shrink or enlarge the texture. There is no minimum size, but it cannot be less than or equal to 0.
+
 ### layer
-Defines a texture slot to render atop the texture, if the the user paints a suitable blendmap upon affected geometry.
+Set via `texlayer`, defines a texture slot to render atop the texture, if the the user paints a suitable blendmap upon affected geometry.
 
 ### decal
-Defines a texture slot to render atop the texture.
+set via `texdecal`, defines a texture slot to render atop the texture.
+
+This requires a triplanardecal to be active for any observable effect.
 
 ### alpha
 `texalpha` takes two arguments, corresponding to front-face and back-face alpha.
@@ -224,6 +267,8 @@ Defines a texture slot to render atop the texture.
 Do note that depth peeling is not provided and that therefore transparent geometry does not appear behind other transparent geometry.
 
 Also note that in the event of RGBA textures, the alpha channel is ignored for rendering; which is to say transparent geometry doesn't enable alpha blending.
+
+Also keep in mind that this has no visible effect if the geometry is NOT within an alpha material volume.
 
 ### color
 `texcolor` takes 3 arguments, defining RGB multipliers for the texture's colour channels in a range of 0 to 1.
@@ -250,14 +295,52 @@ You can also reset a texture to its vanilla state with `vreset`
 ## Properties
 
 ### rotation
+`vrotate`, functions like `texrotate`.
+
+With `vdelta` it adds the given number onto the current rotation.
+
 ### offset
+`voffset`, functions like `texoffset`.
+
+With `vdelta` it adds the given numbers onto the current offset.
+
 ### scroll
+`vscroll`, functions like `texscroll`.
+
+With `vdelta` it adds the given scroll strength onto the current scroll strength.
+
 ### scale
+`vscale`, functions like `texscale`.
+
+With `vdelta` it multiples the current scale with the given scale.
+
+Also note that unlike `texscale`, the result is clamped between an 8th of the original size to 8 times the original size.
+
 ### layer
+`vlayer`, functions like `texlayer`.
+
+`vdelta` is ignored
+
 ### decal
+`vdecal`, functions like `texdecal`.
+
+`vdelta` is ignored
+
 ### alpha
+`valpha`, functions like `texalpha`.
+
+`vdelta` is ignored
+
 ### color
+`vcolor`, functions like `texcolor`.
+
+With `vdelta` the individual RGB components are multiplied by the given RGB components.
+
 ### refraction
+`vrefract`, functions like `texrefract`.
+
+With `vdelta`, the refract scale and the refraction colour are multiplied with the given values.
+
 ### Shader parameters
 For a general guide on what shader parameters are available and what the do, see the Shaders section up above.
 
