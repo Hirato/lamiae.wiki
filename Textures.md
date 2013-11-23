@@ -37,10 +37,7 @@ The normals are used for refractions and for generating additional wave distorti
 
 The texture command takes the format `texture type path [rotation] [x-offset] [y-offset] [scale]`, the additional properties default to 0 and can be individually set after the fact.
 
-Worth noting, is that texture does NOT clamp scale between 0.125 and 8, allowing greater and smaller sizes.
-
-
-Also note that the environment map slot does not need to be specified. When omitted, the texture will instead reflect the skybox, or permitting, use a nearby `envmap` entity as its source.
+Also note that the environment map slot doesn't need to be specified. When omitted, the texture will instead reflect the skybox, or permitting, use a nearby `envmap` entity as its source.
 
 ## Shaders
 When configuring textures, you can utilise assorted shaders with the `setshader` command, and further configure it with `shaderparam` commands. You could use this for example to alter pulse glow frequency.
@@ -135,7 +132,7 @@ Parameters
 * pulseglowspeed (1)
 * pulseglowcolor (0, 0, 0)
 
-#### triplanerworld
+#### triplanarworld
 Blends the top and bottom surfaces of a cube with the sides. The effect is more pronounced with curved geometry. `triplanarbias` influences the amount of blending done on each axis.
 
 Textures
@@ -144,7 +141,7 @@ Textures
 Parameters
 * triplanarbias (0.3, 0.3, 0.3)
 
-#### triplanerdecalworld
+#### triplanardecalworld
 Like triplanarworld, except the top and bottom surfaces are replaced with the decal texture.
 
 Textures
@@ -157,7 +154,7 @@ Parameters
 
 The bumpmap enabled shaders have many variants, The variants can be summarised via the pattern, in which each `[]` pair is treated as an optional component.
 
-	[triplaner[decal]]bump[env][spec[map]][parallax[[pulse]glow]world
+	[triplanar[decal]]bump[env][spec[map]][parallax[[pulse]glow]world
 
 	// a few valid examples
 	bumpparallaxworld
