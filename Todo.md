@@ -7,7 +7,6 @@ If you want to contribute and don't have anything in mind, use this list to find
 ## Core
 
 * Interface
-	* Allow renderbackground and renderbackground to be overridden via UI.
 	* Refactor menus into data/menus/* and data/rpg/menus/*
 		* Allow game specific overrides of UIs; rehash on cleanup.
 
@@ -33,11 +32,6 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Custom blips
 	* More suitable blips for items and interactive objects.
 	* Adjust blip visibility based on character stats and awareness of targets
-* Friendly-fire Protection
-	* 0 - off (done)
-	* 1 - self only (done)
-	* 2 - faction members
-	* 3 - allies
 * Items
 	* replace chargeflags with multiple multipliers
 	* Variation in which the slots field is a list of the possible equip slots, rather than a list of required slots
@@ -54,15 +48,12 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Dispel type
 	* Stun type (activate ragdolls mode?)
 	* Silence type
-	* Group basic particle effects
 * Interface
 	* Refine Journal
 	* Refine Status Effects
 	* Allow looting of equipped items from the deceased.
 * Savegames
 	* Save and restore AI directives
-* Signals
-	* "enter" signal - to be called whenever you enter a specific map.
 
 ## General
 
@@ -75,8 +66,6 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Grant certain targets some immunities; eg no polymorphing that crate into a sheep!
 * Critters
 	* Expose secondary stat curves to script; allow them to be redefined. eg, take level out of the calculation for max HP
-	* Allow overriding the amount of EXP a creature gives with a fixed amount
-* Worldspace entities
 	* Resistance to movement should be based on weight and strength
 	* Allow defining a custom bounding box size to use with the base model
 * AI
@@ -88,7 +77,6 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Temporary item buffs
 * HUD
 	* Allow identification of faraway targets
-	* Allow multiple, store them in a hashtable; makes it possible to save and restore them for situational enhancements
 * Savegames
 	* generate a "restore" savegame on exit, for more roguelike gameplay.
 * Attacks
@@ -99,7 +87,6 @@ If you want to contribute and don't have anything in mind, use this list to find
 	* Lingering status effects
 	* Spell charging
 * Particles
-	* Support for spawning particles in script
 	* Taper spawned particles based on distance
 	* Start emitting particles at least some distance away from the player as to avoid blocking his view.
 
@@ -113,6 +100,5 @@ If you want to contribute and don't have anything in mind, use this list to find
 # Engine
 
 * Add support for airborne/flying objects
-* Allow rotation of mapmodels around X and Y axis as well (todo: physics)
 * Support right click events for the user interface
 
