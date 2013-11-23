@@ -171,7 +171,7 @@ Secondly is `parallax` which enables parallax mapping. It's an effect which uses
 Triplanar Textures
 * None
 
-Triplaner Parameters
+Triplanar Parameters
 * triplanarbias (0.3, 0.3, 0.3)
 
 Triplanardecal Textures
