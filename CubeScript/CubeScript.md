@@ -949,7 +949,7 @@ For this example we will use a 5x5 matrix with the elements 0, 1, and 2 random p
 		1 1 1 1 0
 		2 0 1 2 1
 	]
-	echo (listdel $matrix [1 2])
+	echo (listdel $matrix [0 2])
 
 	//note that listdel does NOT preserve whitespace
 	// 1 1

@@ -35,7 +35,9 @@ The normals are used for refractions and for generating additional wave distorti
 * e - This is used to explicitly set an envmap. The path is identical to a skybox's.
 * s - specularity map (grayscale) - defines the shininess of textures.
 
-Note that type e textures,
+The texture command takes the format `texture type path [rotation] [x-offset] [y-offset] [scale]`, the additional properties default to 0 and can be individually set after the fact.
+
+Worth noting, is that texture does NOT clamp scale between 0.125 and 8, allowing greater and smaller sizes.
 
 ## Shaders
 When configuring textures, you can utilise assorted shaders with the `setshader` command, and further configure it with `shaderparam` commands. You could use this for example to alter pulse glow frequency.
@@ -210,14 +212,33 @@ Pulseglow Parameters
 ### rotation
 ### scale
 ### layer
+Defines a texture slot to render atop the texture, if the the user paints a suitable blendmap upon affected geometry.
+
 ### decal
+Defines a texture slot to render atop the texture.
+
 ### alpha
+`texalpha` takes two arguments, corresponding to front-face and back-face alpha.
+
+
+Do note that depth peeling is not provided and that therefore transparent geometry does not appear behind other transparent geometry.
+
+Also note that in the event of RGBA textures, the alpha channel is ignored for rendering; which is to say transparent geometry doesn't enable alpha blending.
+
 ### color
+`texcolor` takes 3 arguments, defining RGB multipliers for the texture's colour channels in a range of 0 to 1.
+
 ### refraction
+`texrefract` takes 4 arguments, in order, the first is a coefficient to define refraction strength, followed by 3 arguments to adjust the colour of refracted content.
+
 ### smoothgroups
 Set via `texsmooth`, the command takes two parameters, the first defines the smooth group this texture is to be a part of, the second defines the smoothing angle. This affects normal generation for shadowing. Lower angles generally correspond with coarser/sharper shading.
 
-A value of less than 0 will use ther current value of the smoothgroup. `smoothangle` can also be used with the same synta to explicitly set the smoothgroup's smoothing angle; this will not associate it witth any textures though.
+A value of less than 0 will use ther current value of the smoothgroup. `smoothangle` can also be used with the same syntax to explicitly set the smoothgroup's smoothing angle; this will not associate it with any textures though.
+
+smoothgroups are used to override the `lerpangle` for certain textures, this controls how smooth or coarse shading is on the associated textures when normals have been generated.
+
+Do note that smoothing is not applied on smoothgroup boundaries. This could for example be used to give a wall a high smoothing value, whilst still maintaining harsh boundaries against the floor and ceiling.
 
 # Virtual Slots
 Virtual slots are variants created dynamically during editmode as the user invokes assorted vcommands. These are garbage collected and saved with the map, and are therefore not transferable.

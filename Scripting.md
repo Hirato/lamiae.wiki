@@ -50,8 +50,10 @@ In addition to user defined signals, there are some reserved signals, these are 
 * arrived
 
 ### Spawn
+The signal is sent to an entity when it spawns for the first time.
 
 ### Collide
+When two entities collide, both receive a collide signal with the other party as an actor
 
 ### Update
 This signal is sent at the start of every frame. You should avoid using this if at all possible due to the overhead cost of running complex scripts every frame.
@@ -61,31 +63,37 @@ This is a special, throttled version of the update signal specifically for AI. T
 
 `r_aiperiod` is a variable which defines the average time between invocations of the "ai update" signal, the default value is 100, and this translates to 50-150ms elapsing between updates.
 
-This is meant to reduce the frequency of AI Updates especially as they're fully scripting and running this, even as bytecode, as some overhead.
+This is meant to reduce the frequency of AI Updates especially as they're fully scripted and running this, even as bytecode, has some overhead.
 
 ### Load
+This signal is sent to a map when it is loaded for a first time. Maps with the `MAP_VOLATILE` flag can receive this one multiple times. This signal does not recurse.
 
 ### Attack Sound (hack)
 
-### Level
-This signal is sent to an entity as it levels up. This by default is used to print the specifics of the levelup (ie, which level and how many points are available for spending).
+### Level (scripted)
+This signal is sent to an entity as it levels up. This by default is used to print the specifics of the levelup (ie, which level and how many points are available for spending). This signal is provided by the default leveling subsystem.
 
 This can also be used to execute level up schemata, like those found in Arcanum.
 
 ### Equip
+This signal is sent to the equipped item with a reference to the entity that equipped it. This can be used to unequip items that lack certain quest requirements, among other things.
 
 ### Death
+Sent to an entity when it dies, with its killer as the actor. In event of a suicide, the killer will be itself.
 
 ### Hit
+Sent to an entity whenever it is hit by an attack, with the attacker as the actor.
+Additional variables, `hit_friendly` and `hit_total` are available to character types to note the strength of the attack, and whetver or not it's considered a friendly effect (eg; heal).
 
 ### interact
+Sent to an object whenever an entity 'interacts' with it. By default the player sends these by pressing `E` whilst targetting relevant entities.
 
 ### Import \# #
 This is a signal send to each and every map in turn when you load an old savegme from a previous game version. The purpose of this is to allow the game's maker to update the world state to let older savegames function, or to retroactively correct bugs and oddities.
 
 \# refers to the gameversion that is being imported to the next revision.
 
-For example, let's say my savegame was made for revision 1 of the game, and it has since advanced to revision 3 and maintained compatibility with revision 1. Upon loading the game, loading will succeed, and then it will send the signal "import 1" to everything, followed by "import 2".
+For example, let's say my savegame was made for revision 1 of the game, and it has since advanced to revision 3 and maintained compatibility with revision 1. Upon loading the game, loading will succeed, and then it will send the signal `import 1` to everything, followed by `import 2`.
 
 ### Resurrect
 Sent whenever an entity respawned at a nearby spawnpoint, this is effectively a player only signal.
@@ -97,7 +105,7 @@ You also have access to a variable named `route_tag` which denotes the tag of th
 	//For example...
 
 	r_script_signal arrived [
-		if (>= (indexof "1 3 5 7 9 15" $route_tag0 0 [
+		if (>= (indexof "1 3 5 7 9 15" $route_tag) 0) [
 			r_select_platform self [
 				r_platform_flags (&~ $r_platform_flags $PLAT_ACTIVE)
 			]
@@ -137,7 +145,7 @@ Just about anything in the RPG component can be set to a reference, a wide array
 
 Volatile types can only persist for a single update at the very most whilst still guaranteeing safety. Keeping these any longer risks that we'll be referencing invalid memory or causing other problems and general havoc. References that are removed out of order are wiped from the reference tables, or rather, set to T_INVALID. If they naturally expire via the game's mechanisms, they are simply wiped at the end of the frame, which is generally a much cheaper solution.
 
-In addition, only non-volatile references are saved to savegames.
+In addition, only non-volatile references are saved to savegames; volatile ones are replaced with empty slots.
 
 
 The reference system is also stack based, the bottom/global stack has a total of 1024 buckets, whilst additional levels have 64 buckets, optimising Lamiae to work better with more items focused in the Global stack. Though 64 should be plenty for all purposes that involve manipulating the stack before reaching linked list speeds.

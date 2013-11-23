@@ -21,7 +21,7 @@ This article is about controlling the AI. For more general RPG-subsystem stuff, 
 
 Directives are basically sorted by priority, those with the highest and most critical priority are executed first.
 
-If the directive can bring the AI into action, it marks off one of the aiflags. If not, the directive is executed as best it can. Directives remain until they are finalised.
+If the directive can bring the AI into action, it marks off all applicable aiflags. If not, the directive is executed as best it can. Directives remain until they are finalised.
 
 Adding a directive with matching parameters (eg, two attack directives on the same target) will update existing directive's details, such as where the AI thinks the target lurks and the priority.
 
