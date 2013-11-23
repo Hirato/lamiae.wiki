@@ -166,7 +166,7 @@ The bumpmap enabled shaders have many variants, The variants can be summarised v
 
 The bumpvariant shaders also introduce 3 new mutations.
 
-First up is `spec` and `specmap`. These two give textures specularity, the difference is that `specmap` uses the diffuse texture's alpha channel to determine specularity, whilst `spec` requires you to specify a specularity texture.
+First up is `spec` and `specmap`. These two give textures specularity, the difference is that `specmap` uses a specularity map to define the shininess, whilst `spec` is of constant shininess.
 
 Secondly is `parallax` which enables parallax mapping. It's an effect which uses a grayscale texture to distort the result, so that some parts seem further or closer than they actually are.
 
@@ -196,13 +196,14 @@ Env Paramaters
 * envscale (1, 1, 1)
 
 Spec Textures
-* s - specularity map
+* None
 
 Spec Paramaters
 * specscale (1, 1, 1)
 
 Specmap Textures
-* 0 - Diffuse (uses alpha channel)
+* 0 - RGBA Diffuse (uses alpha channel); or
+* s - Specularity Map
 
 Specmap Paramaters
 * specscale (6, 6, 6)
