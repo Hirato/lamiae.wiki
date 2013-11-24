@@ -30,10 +30,12 @@ The normals are used for refractions and for generating additional wave distorti
 * 0 - Creates a new texture slot
 * 1 - Adds undefined extra textures
 * n - The normal map.
-* z - Heightmap (grayscale), this replaces the alpha channel of the normal map!
+* z - Heightmap (grayscale) - Denotes outset and inset strength (Optional)
 * g - glow texture.
 * e - Optional; Used to explicitly set an envmap.
-* s - specularity map (grayscale) - defines the shininess of textures.
+* s - specularity map (grayscale) - modulates shininess (Optional)
+
+Note that the height map and the specularity map is optional, provided that an RGBA texture is provided for the normal map, or the diffuse, respectively. These two textures are used to specify the corresponding texture's alpha channel if absent.
 
 The texture command takes the format `texture type path [rotation] [x-offset] [y-offset] [scale]`, the additional properties default to 0 and can be individually set after the fact.
 
@@ -54,13 +56,13 @@ For pulse shaders, defines the colour the glowmap will gradually shift to (and b
 A value in hertz of how often pulseglow shaders will transition from the original colour to the pulsecolour and back. High values lead to flickering.
 
 #### envscale
-Multiplies the colours of environment maps.
+Modulates the colours of environment maps.
 
 #### triplanarbias
 Adjusts the blending factor of side faces against the top and bottom faces. Each value corresponds to its respective axis.
 
 #### specscale
-Multiplies the shininess of the texture in correspondence to light sources. The value isn't clamped and is defined per colour.
+Modulates the shininess of the texture in correspondence to light sources. The value isn't clamped and is defined per colour.
 
 #### parallaxscale
 Adjusts the 3D effect of a texture with a valid heightmap. The first parameter defines how much the surface looks like it's coming out of the ground, and the second how deep it looks to go.
@@ -75,6 +77,25 @@ Textures
 
 Parameters
 * None
+
+#### specworld
+Gives textures a constant specularity.
+
+Textures
+* 0 - Diffuse
+
+Parameters
+* specscale (1, 1, 1)
+
+#### specmapworld
+Gives textures a constant specularity, modulated by a specmap. Note that if an RGBA diffuse surface is specified, the alpha channel is used for specularity.
+
+Textures
+* 0 - Diffuse (RGB, or RGBA)
+* s - Specularity map (Optional)
+
+Parameters
+* specscale (6, 6, 6)
 
 #### glowworld
 glowworld renders a simple diffuse texture with a glowmap.
@@ -106,7 +127,29 @@ Textures
 * e - Environment Map (Optional)
 
 Parameters
+* envscale (.2, .2, .2)
+
+#### envspecworld
+
+Textures
+* 0 - Diffuse
+* e - Environment Map (Optional)
+
+Parameters
+* envscale (.2, .2, .2)
+* specscale (1, 1, 1)
+
+#### envspecmapworld
+env + specmap shader in which the specularity map modulates the strength of the environment map as well.
+
+Textures
+* 0 - Diffuse
+* e - Environment Map (Optional)
+* s - Specularity map (Optional)
+
+Parameters
 * envscale (1, 1, 1)
+* specscale (6, 6, 6)
 
 #### envglowworld
 
@@ -116,7 +159,7 @@ Textures
 * e - Environment Map (Optional)
 
 Parameters
-* envscale (1, 1, 1)
+* envscale (.2, .2, .2)
 * glowcolor (1, 1, 1)
 
 #### envpulseglowworld
@@ -127,7 +170,7 @@ Textures
 * e - Environment Map (Optional)
 
 Parameters
-* envscale (1, 1, 1)
+* envscale (.2, .2, .2)
 * glowcolor (1, 1, 1)
 * pulseglowspeed (1)
 * pulseglowcolor (0, 0, 0)
@@ -163,7 +206,7 @@ The bumpmap enabled shaders have many variants, The variants can be summarised v
 
 The bumpvariant shaders also introduce 3 new mutations.
 
-First up is `spec` and `specmap`. These two give textures specularity, the difference is that `specmap` uses a specularity map to define the shininess, whilst `spec` is of constant shininess.
+First up is `spec` and `specmap`. These two give textures specularity, the difference is that `specmap` uses a specularity map to define the shininess, whilst `spec` is of constant shininess. `specmap` also modulates the strength of envmap reflection based on the specularity map. This means `spec` variants are cheaper to use.
 
 Secondly is `parallax` which enables parallax mapping. It's an effect which uses a grayscale texture to distort the result, so that some parts seem further or closer than they actually are.
 
@@ -190,7 +233,7 @@ Env Textures
 * e - Environment map (Optional)
 
 Env Paramaters
-* envscale (1, 1, 1)
+* envscale (.2, .2, .2) - (1, 1, 1) if it's a specmap variant
 
 Spec Textures
 * None
