@@ -1,4 +1,4 @@
-Entities are split into two sections, Engine side entities and Game side entities. For convenience they are arranged in the order they are defined.
+﻿Entities are split into two sections, Engine side entities and Game side entities. For convenience they are arranged in the order they are defined.
 
 # General Editing Tips
 
@@ -24,7 +24,7 @@ This also brings us to `entattr n [newval]`, and `enttype [newtype]`, commands w
 ## (Empty?)
 This is a special entity which has no attributes. These are usually the result of a faulty call to change the entity's type.
 
-Empty entities are deleted when their focus is lost, as well as on map save. If they're important to you, it's vital that you change them to something that will stay.
+Empty entities are deleted when their focus is lost, as well as on map save. If they're important to you, it's vital that you change them to something that will persist.
 
 ## Light
 	light:
