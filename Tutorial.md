@@ -125,13 +125,13 @@ Thirdly, dynamic items, any changes to the configuration file will have an immed
 
 Without further ado, let's create some peasants.
 
-**factions/village.cfg**
+**factions/village.cfg**<br />
 	r_faction_name "Villagers"
 
 First of all, we define a new faction for the villagers.
 
 
-**critters/townsperson.cfg**
+**critters/townsperson.cfg**<br />
 	r_char_faction village
 	do [ r_char_colour @(loopconcat i 3 [divf (rnd 256) 255]) ]
 
@@ -161,7 +161,7 @@ For now, just copy paste this entity to populate the village.
 
 Next up, we'll start to populate the crop fields, we'll start by defining a script that lets them be harvested. We'll use a local variable in the object itself named `crop` and give the player a random amount between 1 and 4.
 
-**scripts/harvestable plant.cfg**
+**scripts/harvestable plant.cfg**<br />
 	// we explicitly set the interact signal
 	r_script_signal "interact" [
 		// we give whoever interacts with us between 1-4 items as defined in the "crop" local variable.
@@ -175,7 +175,7 @@ We'll define the first plant now, we'll make the first one "wheat."
 
 Due to limited models at present, the ones we specify here should be considered placeholders.
 
-**items/wheat.cfg**
+**items/wheat.cfg**<br />
 	r_item_name "Wheat"
 	r_item_icon "items/wheat"
 	r_item_description "Freshly reaped wheat, not yet processed into grain."
@@ -187,7 +187,7 @@ Due to limited models at present, the ones we specify here should be considered 
 
 Now that the crop itself is defined, we'll define a the harvestable item itself
 
-**triggers/wheat.cfg**
+**triggers/wheat.cfg**<br />
 	r_local_set config crop "wheat"
 
 	r_trigger_name "Wheat"
@@ -210,7 +210,7 @@ Moving on, we'll define 5 more crops, exactly like the above.
 
 You're welcome to define whatever other random crop you'd like to define instead.
 
-**items/grapes.cfg**
+**items/grapes.cfg**<br />
 	r_item_name "Grapes"
 	r_item_icon "items/grapes"
 	r_item_description "A juicy bunch of fresh grapes."
@@ -220,7 +220,7 @@ You're welcome to define whatever other random crop you'd like to define instead
 
 	r_item_weight .5
 
-**items/tomato.cfg**
+**items/tomato.cfg**<br />
 	r_item_name "Tomato"
 	r_item_icon "items/tomato"
 	r_item_description "A tomato with deep red skin"
@@ -230,7 +230,7 @@ You're welcome to define whatever other random crop you'd like to define instead
 
 	r_item_weight .5
 
-**items/cabbage.cfg**
+**items/cabbage.cfg**<br />
 	r_item_name "Cabbage"
 	r_item_icon "items/cabbage"
 	r_item_description "A crisp head of cabbage"
@@ -240,7 +240,7 @@ You're welcome to define whatever other random crop you'd like to define instead
 
 	r_item_weight .5
 
-**items/apple.cfg**
+**items/apple.cfg**<br />
 	r_item_name "Apple"
 	r_item_icon "items/apple"
 	r_item_description "Who said apples grow on trees?"
@@ -250,7 +250,7 @@ You're welcome to define whatever other random crop you'd like to define instead
 
 	r_item_weight .5
 
-**items/strawberry.cfg**
+**items/strawberry.cfg**<br />
 	r_item_name "Strawberry"
 	r_item_icon "items/strawberry"
 	r_item_description "A plump little strawberry."
@@ -262,7 +262,7 @@ You're welcome to define whatever other random crop you'd like to define instead
 
 With the items defined, we now turn to the plants. They are pretty much equal copy paste jobs to the above
 
-**triggers/grapes.cfg**
+**triggers/grapes.cfg**<br />
 	r_local_set config crop "grapes"
 
 	r_trigger_name "Grapevine"
@@ -271,7 +271,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_mdl "ahab/plants1/bush1"
 	r_trigger_scale .3
 
-**triggers/tomato.cfg**
+**triggers/tomato.cfg**<br />
 	r_local_set config crop "tomato"
 
 	r_trigger_name "Tomato Bush"
@@ -280,7 +280,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_mdl "ahab/plants1/bush1"
 	r_trigger_scale .3
 
-**triggers/cabbage.cfg**
+**triggers/cabbage.cfg**<br />
 	r_local_set config crop "cabbage"
 
 	r_trigger_name "Cabbage Head"
@@ -289,7 +289,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_mdl "ahab/plants1/bush1"
 	r_trigger_scale .3
 
-**triggers/apple.cfg**
+**triggers/apple.cfg**<br /><br />
 	r_local_set config crop "apple"
 
 	r_trigger_name "Apple bush" // who said thye grow on trees? ;)
@@ -298,7 +298,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_mdl "ahab/plants1/bush1"
 	r_trigger_scale .3
 
-**triggers/strawberry.cfg**
+**triggers/strawberry.cfg**<br /><br />
 	r_local_set config crop "strawberry"
 
 	r_trigger_name "Strawberry Bush" // who said thye grow on trees? ;)
