@@ -114,8 +114,8 @@ Also of special note here, when an alias is called as a user created command, th
 The name of the alias can also be generated via commands inside `()` blocks, or inside `[]` blocks through use of the `@` macro token. Let's say I want to loop through several named tokens with a predictable pattern, such as `arg1`, and company above. We can use some sort of iterator and generate the names on the fly. The smaller, and faster `@` version is shown further below. Also see Iterators below for a more thorough explanation of them.
 
 	myalias = [
-		loop i $numargs [
-			echo $(concatword arg (+ $i 1))
+		loop+ i 1 $numargs [
+			echo $(concatword arg $i)
 		]
 	]
 	myalias 1 2 3 4
@@ -377,7 +377,7 @@ This command takes an id and a list, and iterates through the list by setting th
 		zero one two three four five size seven eight nine
 		ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
 	]
-	loop item $[my list] [
+	looplist item $[my list] [
 		echo $item
 	]
 
