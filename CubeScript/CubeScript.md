@@ -185,7 +185,7 @@ With the exception of the infix `=` operator used to declare aliases, everything
 
 You may have noticed that I stopped that at arg24 instead of argn, that's because CubeScript has a limit of 25 words per statement, the command is the first and this leaves room for 24 arguments. There are ways to get past it, but that's an advanced topic.
 
-Not all commands return values, not all commands print stuff to screen, and not all of them take input either, and the user is able to use aliases to define their own. Let's first start with operators, below you'll find a list of available mathematical operations and an example of their use
+Not all commands return values, not all commands print stuff to screen, and not all of them take input. The user is able to define aliases as collections of commands with which to define their own. Let's first start with operators, below you'll find a list of available mathematical operations and an example of their use. Excepting the `!` operator, you can also specify 2 or more operations for all operators.
 
 	// Integer Arithmetic
 	+        (+ 1 2 3 4)   ==> 10
@@ -198,25 +198,24 @@ Not all commands return values, not all commands print stuff to screen, and not 
 	max      (max 10 5 -1) ==> 10
 
 	// Bit-wise Arithmetic
-	^        (^ 7 15) ==> 8
-	&        (& 7 15) ==> 7
-	|        (| 7 15) ==> 15
-
-	//note, -1 is used to keep these simple.
-	~        (~ -2)      ==> 1
-	^~       (^~ -1 7)   ==> 7
-	&~       (&~ 0xFF 7) ==> 248
-	|~       (|~ 15 -1)  ==> 15
-	<<       (<< 16 4)   ==> 256
-	>>       (>> 256 4)  ==> 16
+	^        (^ 7 15)      ==> 8
+	&        (& 7 15)      ==> 7
+	|        (| 7 15)      ==> 15
+	~        (~ -2)        ==> 1
+	~        (~ 1 2)       ==> 3     // equiv to: (^ (~ 1) (~ 2))
+	^~       (^~ -1 7)     ==> 7
+	&~       (&~ 0xFF 7)   ==> 248
+	|~       (|~ 15 -1)    ==> 15
+	<<       (<< 16 2 2)   ==> 256
+	>>       (>> 256 4)    ==> 16
 
 	// Logical Operations
-	!        (! 4)            ==> 0
-	&&       (&& 1 1 1 1 1 0) ==> 0
-	||       (|| 0 0 0 0 0 1) ==> 1
+	!        (! 4)              ==> 0
+	&&       (&& 1 1 1 1 1 0)   ==> 0
+	||       (|| 0 0 0 0 0 1)   ==> 1
 
 	// Logical Integer Operations
-	=        (= 5 5.12345) ==> 1   //a reminder that these are for integers
+	=        (= 5 5.12345) ==> 1   // a reminder that these are for integers
 	!=       (!= 4 5)      ==> 1
 	<        (< 10 4)      ==> 0
 	>        (> 10 4)      ==> 1
@@ -224,7 +223,7 @@ Not all commands return values, not all commands print stuff to screen, and not 
 	>=       (>= 11 11)    ==> 1
 
 	// Floating Point Arithmetic
-	+f       (+f 2.5 3 2)             ==> 5.7
+	+f       (+f 2.5 3 2)             ==> 7.5
 	-f       (-f 6 .66)               ==> 5.34
 	*f       (*f 6 6)                 ==> 36
 	divf     (divf 6 5)               ==> 1.2
