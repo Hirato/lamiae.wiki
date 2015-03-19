@@ -351,7 +351,14 @@ Not everyone desires limited resources. Take the "harvesting" gimmick up above, 
 		]
 	]
 
-If you're doing this, you sohuld consider changing the model or otherwise altering the appearance to signify when something has been harvested.
+If you're doing this, you should consider changing the model or otherwise altering the appearance to signify when something has been harvested.
+
+You can use r_select_* (where * is a type),if you want to use any and all of the configuration commands again.
+This lets you change scripts, models, attributes; ANYTHING.
+
+    r_select_trigger self [
+      r_trigger_mdl "ahab/plants1/bush1_harvested"
+    ]
 
 ## Addendum -- Spawn Commands
 
