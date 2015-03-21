@@ -390,6 +390,37 @@ if `amount` is 0, this activates a routine in which exactly one entity is spawne
 
 # Stage 3 - Crafting
 
+The crafting system implemented by default in Lamiae is quite simple. It is a collection of 3 lists of items, 1) Ingredients 2) Catalysts, and 3) Products. Ingredients defines items that are consumed in the process, Catalysts define additional resources that are required to facilitate the reaction, and Products define the output.
+
+For a rather silly and in-depth example, we can produce stew with a recipe like so.
+
+	Ingredients
+		5 Potatoes
+		3 Onions
+		2 Tomatos
+		4 Carrots
+		6 Chicken Meat
+		2 Seasoning
+		1 Gas Canister
+
+	Catalysts
+		1 Knife
+		1 Cutting Board
+		1 Pot
+		1 Gas cooker
+
+	Products
+		8 Bowls of Stew
+		1 Empty Canister
+
+Recipes also have fields and flags, and allow you to set up stringent requirements
+
+## Addendum -- Using in-world tools
+
+There is currently no way to check for the presence of nearby items and triggers to eliminate catalyst requirements.
+
+If you'd like to do something similar, instead offer crafting recipes via dialogue. You can still use recipes this way, you'll just need to make sure the recipe has the `RECIPE_KNOWN` flag set before you attempt it.
+
 # Stage 4 - Trading
 
 # Stage 5 - Weapons and Statusgroups
