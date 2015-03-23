@@ -78,12 +78,12 @@ As you've assuredly noted, there are a great many subfolders inside "tutorial." 
 Each item has been annotated with its intended purpose.
 
 	- tutorial
-	|+ ammo             - For defining ammogroups, like arrows
+	|+ ammo             - For defining ammogroups as a collection of items, like arrows
 	|+ critters         - For NPCs and monsters
 	|+ cutscenes        - For the camera control aspect of cutscenes
 	|+ effects          - For particle effects on weapons/projectiles
 	|+ factions         - For factions, assigneable to NPCs and containers.
-	|+ includes         - For scripts that are loaded via include inside the various definitions
+	|+ includes         - Safe place for scripts that are loaded via include inside the various definitions
 	|+ items            - For defining items
 	|+ maps             - For the actual .ogz maps
 	|+ mapscripts       - For mapspecific scripts
@@ -101,7 +101,7 @@ Each item has been annotated with its intended purpose.
 
 # Stage 2 - Populating
 
-Just start up lamiae and load up the "tutorial" game, you'll be thrown onto an empty map. Just hit F1 and start editing, when you're done, hit T and type `/savemap village`. You can also do this from the Editing submenu. Note that Lamaie will try to save the map as "untitled" until you reload it.
+Just start up lamiae and load up the "tutorial" game, you'll be thrown onto an empty map. Just hit F1 and start editing, when you're done, hit T and type `/savemap village`. You can also do this from the Editing submenu. Note that Lamaie will try to save the map as "untitled" until you reload it, if you don't explicitly set the name.
 
 I'd suggest laying out the village to meet the following parameters
 * Surrounded by high-hills the player can't climb, with additional clip
@@ -111,6 +111,7 @@ I'd suggest laying out the village to meet the following parameters
 	up to 6 crop fields, at most 3x5 size 5 cubes in size.
 	cover the rest with houses at mose 2x3 size 5 cubes in size
 * For the rich quarter, up to 3x4 size houses, try to allocate half of it as a store.
+* Also allocate a slightly larger house near the palisades as an inn.
 
 Don't forget to place a playerstart entity! Once you're ready to proceed, continue on. You don't need to make anything fancy, but at the very least, you should hollow out the homes and place a few light sources.
 
@@ -119,7 +120,7 @@ We're going to start off by adding a bunch of peasants to our stock fantasy town
 
 First off, you don't need to pause your game, or even quit lamiae to mess around with your game files, just alt-tab out and tweak to your heart's content.
 
-Secondly, when a newgame is started, lamiae does what is known as the "statics configuration phase", this means all static items, according to [[Configuration]] are loaded and cached for the session. You can force a reload of these any time by using the `r_rehash` command. You should make sure your map (and maybe your game) is saved before you use this command.
+Secondly, when a newgame is started, lamiae does what is known as the "statics configuration phase", this means all static items, according to [[Configuration]] are loaded and cached for the session. You can force a reload of these any time by using the `r_rehash` command. You should make sure your map (and maybe your game) is saved before you use this command, as it will throw you back to the main menu when it thinks the new state is too broken to keep going.
 
 Thirdly, dynamic items, any changes to the configuration file will have an immediate effect on any new items that use it. If you're testing NPCs and triggers, you can simply toggle editmode on and off to make them respawn. If you don't like this behaviour, you can turn off `edittogglereset`. If you're testing items, eg a fireball spell, you might be better served by abusing the quicksave/quickload features bound to `F6` and `F9`. Keep in mind that any map changes will be lost when loading, so save your work beforehand!
 
@@ -148,7 +149,7 @@ First of all, we define a new faction for the villagers.
 
 For now we'll just make some really basic dummy NPCs, we can script some behaviour later, and we will later replace some of them with more suitable NPCs.
 
-This script file names the critter "Peasant", assigns it a random model from a selection of two, and gives it a random colorscale. This is mostly to give the random NPCs some differentiation.
+This script file names the critter, assigns it a random model from a selection of two, and gives it a random colorscale. This is mostly to give the random NPCs some differentiation.
 
 To add the actual entity to the map, use the following commands
 
@@ -306,7 +307,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 
 	r_local_set config crop "apple"
 
-	r_trigger_name "Apple bush" // who said thye grow on trees? ;)
+	r_trigger_name "Apple bush" // who said they grow on trees? ;)
 	r_trigger_script "harvestable plant"
 
 	r_trigger_mdl "ahab/plants1/bush1"
@@ -413,7 +414,90 @@ For a rather silly and in-depth example, we can produce stew with a recipe like 
 		8 Bowls of Stew
 		1 Empty Canister
 
-Recipes also have fields and flags, and allow you to set up stringent requirements
+Recipes also have fields and flags, and allow you to set up stringent stat requirements. For example, you might set up two recipes for turning a boulder into sand; the first using a hammer as a catalyst, and the second requiring a high strength and constitution scores.
+
+As for the flags, there are exactly two to set.
+
+	RECIPE_KNOWN   - Player knows the recipe and can use it if he meets the requirements
+	RECIPE_SINGLE  - Recipe is single use, useful for items that only exist in very limited quantity.
+
+
+So to start, let's create some very simple recipes for turning the fruits we just picked into juice. First up, the items we will be manufacturing.
+
+**items/grape juice.cfg**
+
+	r_item_name "Grape juice"
+	r_item_description "Freshly squeezed grape juice"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .1
+
+**items/tomato juice.cfg**
+
+	r_item_name "Tomato juice"
+	r_item_description "Freshly squeezed tomato juice... gross!"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .1
+
+**items/apple juice.cfg**
+
+	r_item_name "Apple juice"
+	r_item_description "Freshly squeezed apple juice"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .1
+
+**items/strawberry juice.cfg**
+
+	r_item_name "Strawberry juice"
+	r_item_description "Freshly squeezed strawberry juice"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .1
+
+
+**recipes/grape juice.cfg**
+
+	r_recipe_name "Grape juice"
+	r_recipe_flags $RECIPE_KNOWN
+
+	r_recipe_add_ingredient grapes 5
+	r_recipe_add_product "grape juice" 1
+
+**recipes/tomato juice.cfg**
+
+	r_recipe_name "Tomato juice"
+	r_recipe_flags $RECIPE_KNOWN
+
+	r_recipe_add_ingredient tomato 5
+	r_recipe_add_product "tomato juice" 1
+
+**recipes/apple juice.cfg**
+
+	r_recipe_name "Apple juice"
+	r_recipe_flags $RECIPE_KNOWN
+
+	r_recipe_add_ingredient apple 5
+	r_recipe_add_product "apple juice" 1
+
+**recipes/strawberry juice.cfg**
+
+	r_recipe_name "Strawberry juice"
+	r_recipe_flags $RECIPE_KNOWN
+
+	r_recipe_add_ingredient strawberry 5
+	r_recipe_add_product "strawberry juice" 1
+
+If we now look at the Recipe tab in our character screen (TAB) we will now see the 4 recipes listed there in red or green. So we can now crush our fruits into juice.
 
 ## Addendum -- Using in-world tools
 
@@ -421,13 +505,103 @@ There is currently no way to check for the presence of nearby items and triggers
 
 If you'd like to do something similar, instead offer crafting recipes via dialogue. You can still use recipes this way, you'll just need to make sure the recipe has the `RECIPE_KNOWN` flag set before you attempt it.
 
-# Stage 4 - Trading
+# Stage 4 - Dialogue
 
-# Stage 5 - Weapons and Statusgroups
+We had set aside an area for an inn earlier, let's now hollow it out and give the building a basement. Place an innkeeper somewhere in the buildings, and place some barrels (as triggers), we'll be using these later to ferment the produce to produce alcohol.
 
-# Stage 6 - Monsters
+We'll have the innkeeper give the player a 'yeast' item on asking, and we'll then use this item on barrels to generate 5 units of alcohol for 1 bag of yeast and 5 units of juice, so we'll also be showing you another means of making recipes available to the player.
 
-# Stage 7 - Basic Quests and Updating my journal
+Yes, I am well aware these items aren't produced like this at all in real life.
+
+So let's start off by defining the items.
+
+**items/yeast.cfg**
+
+	r_item_name "Yeast"
+	r_item_description "Man's best friend"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_misc
+
+	r_item_weight .2
+
+**items/wine.cfg**
+
+	r_item_name "Wine"
+	r_item_description "Extra dry"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .2
+
+**items/apple cider.cfg**
+
+	r_item_name "Apple cider"
+	r_item_description "Tastes and smells just like carbonated apple juice"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .2
+
+**items/strawberry cider.cfg**
+
+	r_item_name "Strawberry cider"
+	r_item_description "A syruppy sweet drink"
+	r_item_mdl hirato/box/standard
+	r_item_scale .5
+	r_item_category $cat_food
+
+	r_item_weight .2
+
+We'll now make the Innkeeper and his script. To this point we have used either the default scripts (default critter) or defined the entirity of the script itself (harvestable plant). You can also include other scripts, and this will give you a base or template to expand upon.
+
+So for the innkeeper, we will be importing te default critter scripts, then defining his dialogue, overwriting the 'main' node inside the default script. This node by default returns the text 'Hi!' and generates no responses.
+
+**critters/innkeeper.cfg**
+
+	r_char_name "Innkeeper"
+	r_char_script innkeeper
+	r_char_mdl xonotic/ignis
+
+**scripts/innkeeper.cfg**
+
+	include "scripts/default critter"
+
+	r_script_node "main" [ result "Well met, welcome to the inn" ] [
+		r_response "goodbye" "bye"
+	]
+
+	r_script_node "bye" [ at ["Farewell" "Good day to you" "Goodbye" "Come again"] (rnd 4) ] []
+
+We have defined a basic dialogue script here. The innkeeper will greet you and initiate dialogue, and you can then say goodbye and you'll receive a farewell in turn. Dialogue nodes are named and you can generate any arbitrary set of responses to jump through the dialogue tree. Responses can also have a destination node of `""`, or empty. When the destination is empty the dialogue tree is closed when the option is selected.
+
+The references `self` and `actor` also aren't available in this context. Instead you have to use `player` to refer to the player, but you can also use `talker` to refer to the object the player is currently talking with, including himself. The `r_response` command cna also take a third reference
+
+So let's now add a node with which to give the player a bag of yeast.
+
+	include "scripts/default critter"
+
+	r_script_node "main" [ result "Well met, welcome to the inn" ] [
+		r_response "Yeast please!" "yeast" [ r_additem player yeast 1 ]
+		r_response "goodbye" "bye"
+	]
+
+	r_script_node "bye" [ at ["Farewell" "Good day to you" "Goodbye"] (rnd 3) ] []
+
+	r_script_node "yeast" "Here ya go." []
+
+It's not terribly creative, but it will do for now until we get to the next section.
+
+
+# Stage 5 - Trading
+
+# Stage 6 - Weapons and Statusgroups
+
+# Stage 7 - Monsters and intermap travel
+
+# Stage 8 - Basic Quests and Updating my journal
 
 ## Addendum -- Quest design
 
@@ -435,8 +609,9 @@ Do not take these as examples of good quest design, most of them are obviously q
 
 A well designed quest usually features some complixity, these tend to surface as alternative solutions, branching paths that play out differently depending on the player's play style, abilities and choices, and have consequences that affect future content.
 
+If you have never done any non-linear design before, I would strongly suggest starting off with doing only a single linear route so that you have a good idea of the entire structure. This will give you a good idea of where it makes sense to add branching points, and so you would interatively add those branches. Don't try to tackle too many routes at once.
 
 
-If you're interested in getting started, you should consider playing/analysing older games and examining what worked there and didn't. You should also consider registering on an RPG enthusiast forum for the express purpose of discussing RPG design.
+You might also want to consider joining a community of RPG enthusiasts for the purpose of discussing design and what made games good (or bad), and what was interesting and wasn't. You can also analyse your favourites to see what sort of mechanics made them tick. You can also just do your thing.
 
-Or you can just do whatever, the important thing is that you practice.
+The important thing is that you experiment, have fun, and decide for yourself what works and doesn't, and take it from there.

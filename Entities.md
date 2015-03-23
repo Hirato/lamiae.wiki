@@ -352,7 +352,7 @@ These entities serve as a destination marker for platforms. For more information
 		attr1: Yaw
 		attr2: Index
 
-These entities serve as an initial spawn marker for critters. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+These entities serve as an initial spawn marker for critters. These are spawned only when the map is initialised. The name of the critter to spawn is set via the `spawnname` command. For more information, see [[Configuration]].
 
 ## Item
 	item:
@@ -360,32 +360,55 @@ These entities serve as an initial spawn marker for critters. These are spawned 
 		attr2: Index
 		attr3: Quantity
 
-These entities serve as an initial spawn marker for items. The quantity can be overridden. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+These entities serve as an initial spawn marker for items with a specific quantity. These are spawned only when the map is initialised. The name of the item to spawn is set via the `spawnname` command. For more information, see [[Configuration]].
 
 ## Obstacle
 	obstacle:
 		attr1: Yaw
 		attr2: Index
 
-These entities serve as an initial spawn marker for obstacles. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+These entities serve as an initial spawn marker for obstacles. These are spawned only when the map is initialised. The name of the obstacle to spawn is set via the `spawnname` command. For more information, see [[Configuration]].
 
 ## Container
 	container:
 		attr1: Yaw
 		attr2: Index
 
-These entities serve as an initial spawn marker for containers. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+These entities serve as an initial spawn marker for containers. These are spawned only when the map is initialised. The name of the container to spawn is set via the `spawnname` command. For more information, see [[Configuration]].
 
 ## Platform
 	platform:
 		attr1: Yaw
 		attr2: Index
 
-These entities serve as an initial spawn marker for platforms. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+These entities serve as an initial spawn marker for platforms. These are spawned only when the map is initialised. The name of the platform to spawn is set via the `spawnname` command. For more information, see [[Configuration]].
 
 ## Trigger
 	trigger:
 		attr1: Yaw
 		attr2: Index
 
-These entities serve as an initial spawn marker for triggers. These are spawned only when the map is initialised. For more information, see [[Configuration]].
+These entities serve as an initial spawn marker for triggers. These are spawned only when the map is initialised. The name of the item to trigger is set via the `spawnname` command. For more information, see [[Configuration]].
+
+## AreaTrigger
+	areatrigger:
+		attr1; X-rad
+		attr2; Y-rad
+		attr3; Z-rad
+		attr4; Flags
+		attr5; Period Time
+
+These entities defines a rectangular area that acts as a trigger based on certain flags. The Period Time attribute is used to set the period if the `AT_ONFIXEDPERIOD` flag is set. When triggered, it sends a named signal based on its flags. The name of the signal can be set via the `spawnname` command.
+
+	flags:
+		0x000001	AT_SIGNALMAP       (default)
+		0x000002	AT_SIGNALCRITTER
+
+		0x000100	AT_ONENTRY         (default)
+		0x000200	AT_ONEXIT          (default)
+		0x000400	AT_ONFIXEDPERIOD
+		0x000800	AT_ONFRAME
+
+		0x010000	AT_TESTPLAYER      (default)
+		0x020000	AT_TESTCRITTERS
+		0x040000	AT_TESTEXTERNAL
