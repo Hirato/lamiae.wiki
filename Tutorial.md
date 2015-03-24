@@ -592,8 +592,106 @@ So let's now add a node with which to give the player a bag of yeast.
 
 	r_script_node "yeast" "Here ya go." []
 
-It's not terribly creative, but it will do for now until we get to the next section.
+It's not terribly creative, but it will do for now until we get to the next section. This same approach can be taken to give players quest rewards. There is also the `r_transfer` command that lets you transfer items between inventories. There is also `r_remove` and `r_drop`, these two will return a count of the total amount of items dropped in the exchange. You can also use `r_get_amount` to validate the quantity before doing the transfer.
 
+Let us now add some brewing barrels to the Inn.
+
+**triggers/keg.cfg**
+
+	r_trigger_name "Keg"
+	r_trigger_script "brewing keg"
+	r_trigger_mdl "hirato/box/standard"
+
+	r_local_set config "brewing" 0
+	r_local_set config "brew" ""
+
+**scripts/brewing keg.cfg**
+
+	r_script_signal "interact" [
+		r_chat self (at "main brewing brewed" (r_local_get self brewing))
+	]
+
+	r_script_node "brewing" [ format "[The %1 inside is still brewing]" (r_local_get self brew) ] []
+
+	r_script_node "brewed" [ result "[The drink has fermented]" ] [
+		r_response (format "[Collect the %1]" (r_local_get talker brew)) "" [
+			r_additem player (r_local_get talker brew) (rnd 6 2)
+			r_local_set talker "brewing" 0
+		]
+		r_response "[Leave it alone]" ""
+	]
+
+	r_script_node "main" [ result "[The keg stands before you, empty and ready to be used]" ] [
+		local drinkcombos
+		drinkcombos = [
+			"grape juice" "wine"
+			"apple juice" "apple cider"
+			"strawberry juice" "strawberry cider"
+		]
+
+		//Player needs at least 1 unit of yeast
+		if (r_get_amount player yeast) [
+			looplist2 src dst $drinkcombos [
+				if (>= (r_get_amount player $src) 5) [
+					r_response (format "[Prepare a brew of %1]" $dst) "commenced" [
+						//The syntax for removing items is a bit nasty, as it requires an item reference
+						//So we get the entire inventory stack for a specific item base type
+						//There is only 1 variant, luckily enough
+						r_stack [
+							r_local it
+							r_setref_inv it player @@(escape $src)
+							r_remove player it:0 5
+							r_setref_inv it player yeast
+							r_remove player it:0 1
+						]
+
+						r_local_set talker brewing 1
+						r_local_set talker brew @(escape $dst)
+						r_sleep 60000 [
+							r_local_set talker brewing 2
+						]
+					]
+				]
+			]
+		]
+		r_response "[Leave it alone]" ""
+	]
+
+	r_script_node "commenced" [ result "[The process has begun and must be left undisturbed for some time]" ]
+
+And so, we have now produced our brewing barrels, sans the appropriate models.
+
+This demonstrates that dialogue isn't restricted to NPCs, but can instead take place between any entity. Should it be wished, it can also take place against the player.
+
+The barrel example also shows some advanced techniques fo resposne generation and formatting
+
+## Addendum Overriding dialogue entry point
+
+As you may have noticed, that kegs we created can enter dialogue at any one of three points, and it does this directly in the `interact` signal.
+
+It's quite common to do this, eg, you've angered an NPCs and he no longer wishes to speak with you, or you've accepted a quest and he opens up by asking how you're progressing with the errand. The script by default calls another signal called `talk` and talk in `default critter` is defined as:
+
+	r_script_signal talk [
+		r_chat self main
+	]
+
+If you wish to easily override the target dialogue, simply override the signal to do any arbitrary thing you want.
+
+	r_script_signal talk [
+		r_chat self (at [main1 aux1 foo bar] (rnd 4))
+	]
+
+## Addendum Style and purpose of prose
+
+How to stylise the dialogue is left as an exercise to the reader, but there are various common standards.
+
+For the example shown in here, `Hi there!` is taken as someone having spoken where as `[John carries a forlorn expression and retrieves an item from his pouch] Have you ever seen anything like this?` describes what your character is seeing or observing, followed by speech.
+
+Others prefer to style the writing similar to prose, for example
+
+	r_script_node "foo" [result "The innkeeper greets you on your approach, ^"Greetings friend, the day finds you well I trust?^""]
+
+The style is completely arbitrary, but we would advise picking a favourite and sticking to it for a game module.
 
 # Stage 5 - Trading
 
