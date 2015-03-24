@@ -675,7 +675,7 @@ It's quite common to do this, eg, you've angered an NPCs and he no longer wishes
 		r_chat self main
 	]
 
-If you wish to easily override the target dialogue, simply override the signal to do any arbitrary thing you want.
+If you wish to easily override the target dialogue, simply override the signal to do any arbitrary thing you wish.
 
 	r_script_signal talk [
 		r_chat self (at [main1 aux1 foo bar] (rnd 4))
@@ -692,6 +692,27 @@ Others prefer to style the writing similar to prose, for example
 	r_script_node "foo" [result "The innkeeper greets you on your approach, ^"Greetings friend, the day finds you well I trust?^""]
 
 The style is completely arbitrary, but we would advise picking a favourite and sticking to it for a game module.
+
+## Addendum multiple conversation partners
+
+The interplay in this scenario can become really horrible. Simply put, you cannot do the dialogue all through one person, at least if you want portraits to also update accordingly.
+
+As the `r_chat` command lets you initiate dialogue at any random point, you can simply make dialogue nodes like this
+
+	r_script_node "foo" [result "Well I say old chap, what's all this then?"] [
+		r_response "[Continue]" "" [r_chat secondperson "bar"]
+	]
+
+	...........
+
+	r_script_node "bar" [result "T'is the invention of the century, old bean! I say I'd be quite the wealthy man were I to get this published!" ] [
+		r_response "[Continue]" "" [r_char firstperson "baz"]
+
+	]
+	......
+	etc
+
+This is easier if you can get both participants other than yourself to use the same script. If not, you'll need to track the names of the nodes in both, and this makes it significantly harder to trace and debug.
 
 # Stage 5 - Trading
 
