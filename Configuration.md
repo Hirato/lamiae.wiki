@@ -156,7 +156,9 @@ Merchant definitions defines a single entity's barter prices, as well as their u
 
 By default, a merchant cannot trade in the given good, the buy/sell rates need to be set explicitly. Note that the given currency is currently always traded at its raw value.
 
-Also note that haggle prices shift towards a centre point with the player's Diplomacy skill, to the point that he buys goods for what he sells them at. Eg, a rates of .6 and .8 will equalise at .7.
+By default, the buyadjust/selladjust values are set to 0.2. These adjust values are multiplied by the player's diplomacy skill, and this is then added (or subtracted) from the price. Essentially this means by default, if the player's diplomacy's maxed out, he will sell items for 1.2x what he normally would, and he'd buy items for 0.8x for what he normally would.
+
+If for example, we have set rates in which a merchant buys for 0.6 and sells for 0.8, at max diplomacy these will effectively be 0.72 and 0.64 respectively, so items would be more valuable when sold to the NPC. So please be aware of this pitfall when balancing prices.
 
 	r_merchant_setrate cat[i] buy[f] sell[f]
 		- buy and sell are multipliers, 1 = full price. The arguments are named in the perspective of the player.
@@ -165,6 +167,10 @@ Also note that haggle prices shift towards a centre point with the player's Dipl
 		- Defines the item that is used as money, not validated
 	r_merchant_credit [INT][0...0xFFFFFF]
 		- defines the amount of money owed to the player.
+	r_merchant_buyadjust [FLOAT][0...1]
+		- reduces buying prices up to this fraction based on diplomacy skill
+	r_merchant_selladjust [FLOAT][0...1]
+		- raises selling prices up to this fraction based on diplomacy skill
 
 <div id="scripts" />
 ## Scripts

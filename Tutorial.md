@@ -716,6 +716,60 @@ This is easier if you can get both participants other than yourself to use the s
 
 # Stage 5 - Trading
 
+The trading system is very simple. You set up a merchant definition, then you assign this definition to one or more NPCs and/or containers.
+
+Each merchant definition consists of a few things, firstly, the item it uses as currency. The designated currency will ALWAYS trade at its raw value, no matter what other factors influence it. You can also set how much the diplomacy skill affects the bartering prices.
+
+A merchant definition primarily consists of a series of categories and the rates at which they sell items to the player, and buy it from the player.
+
+**items/money.cfg**
+
+	r_item_name "Ogron"
+	r_item_description "Currency of the realm"
+	r_item_icon items/ogron
+	r_item_value 1
+
+**merchants/innkeeper.cfg**
+
+	r_merchant_currency money
+	r_merchant_setrate $cat_food 1.0 0.5
+
+Now we just need to modify the innkeeper's critter config file to reference this merchant definition.
+
+**critters/innkeeper.cfg**
+
+	r_char_name "Innkeeper"
+	r_char_script innkeeper
+	r_char_mdl xonotic/ignis
+
+	r_char_merchant innkeeper
+
+And voila, the innkeeper will now trade food items with us. Except we have no means of brining up the trade dialogue at the moment. So let's now go back to the innkeeper's little script and change the dialogue options a little bit like so.
+
+**scripts/innkeeper.cfg**
+
+	include "scripts/default critter"
+
+	r_script_node "main" [ result "Well met, welcome to the inn" ] [
+		r_response "Let's trade" "" [r_trade talker]
+		r_response "goodbye" "bye"
+	]
+
+	r_script_node "bye" [ at ["Farewell" "Good day to you" "Goodbye"] (rnd 3) ] []
+
+This is all well and good, except he has no items we want to trade for. The easy way to fix this is to define a `spawn` signal, and set it to populate the critter's inventory. So **append** the following to his script
+
+**scripts/innkeeper.cfg**
+
+	r_script_signal "spawn" [
+		r_additem self money 250
+		r_additem self yeast 30
+		r_additem self apple 10
+		r_additem self wine 15
+	]
+
+And now he has items we can trade for, except as it now turns out, none of the items we've defined thus far, except the money, has any value what so ever!
+
 # Stage 6 - Weapons and Statusgroups
 
 # Stage 7 - Monsters and intermap travel
