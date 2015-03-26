@@ -634,16 +634,8 @@ Let us now add some brewing barrels to the Inn.
 			looplist2 src dst $drinkcombos [
 				if (>= (r_get_amount player $src) 5) [
 					r_response (format "[Prepare a brew of %1]" $dst) "commenced" [
-						//The syntax for removing items is a bit nasty, as it requires an item reference
-						//So we get the entire inventory stack for a specific item base type
-						//There is only 1 variant, luckily enough
-						r_stack [
-							r_local it
-							r_setref_inv it player @@(escape $src)
-							r_remove player it:0 5
-							r_setref_inv it player yeast
-							r_remove player it:0 1
-						]
+						r_remove_generic player @(escape $src) 5
+						r_remove_generic player yeast 1
 
 						r_local_set talker brewing 1
 						r_local_set talker brew @(escape $dst)
@@ -733,8 +725,9 @@ A merchant definition primarily consists of a series of categories and the rates
 
 	r_merchant_currency money
 	r_merchant_setrate $cat_food 1.0 0.5
+	r_merchant_setrate $cat_misc 1.0 0.5
 
-Now we just need to modify the innkeeper's critter config file to reference this merchant definition.
+By strict omission, the innkeeper currently only trades for food. Now we just need to modify the innkeeper's critter config file to reference this merchant definition.
 
 **critters/innkeeper.cfg**
 
@@ -768,7 +761,29 @@ This is all well and good, except he has no items we want to trade for. The easy
 		r_additem self wine 15
 	]
 
-And now he has items we can trade for, except as it now turns out, none of the items we've defined thus far, except the money, has any value what so ever!
+And now he has items we can trade for, except as it now turns out, none of the items we've defined thus far, except the money, has any value what so ever! So next up, we'll need to go through the other items and give them some value. These are the values I'd suggest for the items this far.
+
+	apple.cfg               1
+	apple cider.cfg         10
+	apple juice.cfg         5
+	cabbage.cfg             1
+	grape juice.cfg         5
+	grapes.cfg              1
+	money.cfg               1
+	strawberry.cfg          1
+	strawberry cider.cfg    10
+	strawberry juice.cfg    5
+	tomato.cfg              1
+	tomato juice.cfg        5
+	wheat.cfg               1
+	wine.cfg                10
+	yeast.cfg               5
+
+
+As items are dynamic types, none of these changes will be reflected in your current save games on any existing objects. This means you will get two stacks of items, one with value, one without. You can still use the old ones in recipes and other objects, which will generate variants with value as per normal. This is normally where a few `import` scripts will get defined and the gameversion bumped.
+
+But in any event, we now have one merchant we can trade with!
+
 
 # Stage 6 - Weapons and Statusgroups
 
