@@ -657,7 +657,7 @@ This demonstrates that dialogue isn't restricted to NPCs, but can instead take p
 
 The barrel example also shows some advanced techniques fo resposne generation and formatting
 
-## Addendum Overriding dialogue entry point
+## Addendum -- Overriding dialogue entry point
 
 As you may have noticed, that kegs we created can enter dialogue at any one of three points, and it does this directly in the `interact` signal.
 
@@ -673,7 +673,7 @@ If you wish to easily override the target dialogue, simply override the signal t
 		r_chat self (at [main1 aux1 foo bar] (rnd 4))
 	]
 
-## Addendum Style and purpose of prose
+## Addendum -- Style and purpose of prose
 
 How to stylise the dialogue is left as an exercise to the reader, but there are various common standards.
 
@@ -685,7 +685,7 @@ Others prefer to style the writing similar to prose, for example
 
 The style is completely arbitrary, but we would advise picking a favourite and sticking to it for a game module.
 
-## Addendum multiple conversation partners
+## Addendum -- Multiple conversation partners
 
 The interplay in this scenario can become really horrible. Simply put, you cannot do the dialogue all through one person, at least if you want portraits to also update accordingly.
 
@@ -784,8 +784,204 @@ As items are dynamic types, none of these changes will be reflected in your curr
 
 But in any event, we now have one merchant we can trade with!
 
+## Addendum -- Containers as the merchant
+
+Using the container as a merchant rather than an NPC works the exact same. The only caveat is that you need to track a global reference to this container and initiate trade against it rather than against `talker`.
+
+We will be doing an example of this in the next section.
+
+## Addendum -- Replenishing stock
+
+There are many ways to approach this.
+
+The easiest way requires that you use a container as the merchant, rather than an NPC. Then at spawn time you call a `restock` signal that refreshes the stock, this signal should then call r_sleep that will call the restock signal again after a period has passed.
+
+As for the doing, the easiest way would be to clear the entire inventory, excepting certain items (eg, quest items) and generate a bunch of new items.
+
+To make it more complex and realistic, have it consider the value of the current stock as the basis for the new stock, which would mean that merchants the player frequently sells to and buys from will have more money and more items to trade with in turn. You can also complicate it further by spawning expensive and special items at certain thresholds.
 
 # Stage 6 - Weapons and Statusgroups
+
+The statusgroup system is both compelx and convoluted. A statusgroup is simply put, a collection of status effects. These status effects are quite simple and range from "remove 10hp/s for 5s" to buffs, to running arbitrary signals and scripts, to swapping the afflicted's model with something else.
+
+One or more of these are linked against a 'use'. There are 3 types, consumable, armour, and weapon, and these are defined against items.
+
+So to start off, we'll do something simple, we'll make the food items we've declared up to now have some effects.
+
+**statuses/minor restore health.cfg**
+
+	r_status_friendly 1
+	r_status_name "Minor Restore Health"
+
+	r_status_addgeneric $STATUS_HEALTH 5 5000
+
+**statuses/minor restore mana.cfg**
+
+	r_status_friendly 1
+	r_status_name "Minor Restore Mana"
+
+	r_status_addgeneric $STATUS_MANA 5 5000
+
+As we can see here, we've made two statusgroups, each with a status effect that applies +5 HP or +5 MP per second for 5 seconds. So now for an advanced feature, let us now create our first include only file.
+
+**includes/edible food.cfg**
+
+	r_item_use_new_consumable // 0
+	r_item_use_name "Eat"
+	r_item_use_description (format "Consume the %1 for nourishment" $r_item_name)
+	r_item_use_cooldown 200
+	r_item_use_new_status "minor restore health" $ATTACK_NONE 1
+
+**includes/drinkable drink.cfg**
+
+	r_item_use_new_consumable // 0
+	r_item_use_name "Drink"
+	r_item_use_description (format "Consume the %1 for nourishment" $r_item_name)
+	r_item_use_cooldown 200
+	r_item_use_new_status "minor restore mana" $ATTACK_NONE 1
+
+the `r_item_use_new_status` command lets use specify a base multiplier (we specify 1) and an element, we specify the `None` type so that resistances aren't applied. Resistances are also ignored for effects deemed to be friendly.
+
+**Health restoration items**
+
+	//Append this to the following items
+	//Apple
+	//Grapes
+	//Strawberry
+	//Tomato
+
+	include "includes/edible food"
+
+**Mana restoration items**
+
+	//Append this to the following items
+	//Any juice
+	//Any ciders/wines
+
+	include "includes/drinkable drink"
+
+We've also just defined the first use type for those respective items. If you were to look in your inventory now, you'd see you have the option of drinking/eating them for a boost.
+
+As will become readibly apparent quite soon, we can consume the item only once, but we'll still have the item rest in our inventory under a separate stack.
+
+There is a very easy fix for this. The `default item` script that all items use defines a handler for the `use` signal, this is sent to an item after it has been used and its charges updated. It looks up two local variables which are named `replace` and `replacement`. `replace` says that the item should be replaced when it hits 0 charges, the `replacement` is the item to replace it with. if empty or unset, the item will simply disappear from your inventory.
+
+So for the most simple and straightforward fix, simply open up the two include scripts, and add this to it
+
+**food/drink include script**
+
+	r_local_set config shouldreplace 1
+
+And those items should now disappear when used.
+
+
+
+
+With that out of the way, let's now create the most generic of generic fantasy weapons: a shortsword. Let's first make a generic statusgroup for inflicting light damage
+
+**statuses/minor damage.cfg**
+
+	r_status_name "Minor Damage"
+	r_status_friendly 0
+	r_status_addgeneric $STATUS_HEALTH -25 0 0.2
+
+Here we have allocated a variance of 0.2, that means that this status effect will have a degree of randomness applied to it. This randomness in its plainest sense says the effect is either 50% less effective or 50% more effective. It's also possible to roll crits to skew the number even more.
+
+	Base effectiveness of variance rolls
+
+	             Least   Average   Most
+	Base         50%     100%      150%
+	Worst Crit   55%     110%      165%
+	Avg Crit     130%    261%      391%
+	Best Crit    261%    522%      783%
+
+In the unlikely scenario we would roll the most destructive crit, assuming a base multiplier of 1, a we'd gain extra strength equal to an extra 195 damage, but due to the variance factor, this is then scaled back to -39
+
+**items/shortsword.cfg**
+
+	r_item_name "Shortsword"
+	r_item_description "It's a stabby thing"
+	r_item_icon "items/sword"
+	r_item_mdl "hirato/shortsword"
+
+	r_item_use_new_weapon // 0
+
+	//Use variables
+	r_item_use_name "Swing"
+	r_item_use_description "Swing the sword in a horizontal arc"
+	r_item_use_cooldown 500
+	r_item_use_chargeflags $CHARGE_MAG
+	r_item_use_new_status "minor damage" $ATTACK_SLASH 1
+
+	//+armour variables
+	r_item_use_slots $SLOT_LHAND
+	r_item_use_skill $SKILL_MELEE
+
+	//+weapon uses
+	r_item_use_range 10
+	r_item_use_angle 45
+	r_item_use_target $T_HORIZ
+	r_item_use_kickback 5
+
+You can now give yourself the weapon by `r_additem player shortsword 1`. It uses the player's melee skill as a basis for the sttack strength, this means without the above crits, the base 100% effectiveness will be x0.47 of the original strength of the effects. Unless you invest some skill points.
+
+
+Now for an advanced trick, we can also define ammo groups for weapons, in the simplest scenario we'd use it to classify certain items as arrows, bolts, small debris for slings, or even classes of gun ammunition.
+
+But we can also use it to define throwable items, so for this section we will make a dagger we can throw, then retrieve. You only need to do one ammo category for throwable items, provided you make really really sure that you don't have other another item of the set in side `SLOT_QUIVER`.
+
+**ammo/throwables.cfg**
+
+	r_ammo_name "Throwables"
+
+	r_ammo_add_item "dagger"
+
+**items/dagger.cfg**
+
+	r_item_name "Dagger"
+	r_item_description "It's a tiny stabby thing"
+	r_item_icon "items/dagger"
+	r_item_mdl "hirato/dagger"
+
+	r_item_recovery 1 //perfect odds of recovery
+
+	r_item_use_new_weapon // 0
+
+	//Use variables
+	r_item_use_name "Throw"
+	r_item_use_description "Toss the dagger at distant squishie bits"
+	r_item_use_cooldown 750
+	r_item_use_chargeflags (| $CHARGE_SPEED $CHARGE_MAG)
+	r_item_use_new_status "minor damage" $ATTACK_SLASH 1
+
+	//+armour variables
+	r_item_use_slots $SLOT_LHAND
+	r_item_use_skill $SKILL_MELEE
+
+	//+weapon uses
+	r_item_use_ammo "throwables"
+	r_item_use_angle 5
+	r_item_use_gravity 100
+	r_item_use_cost 1
+	r_item_use_pflags $P_RICOCHET
+	r_item_use_target $T_SINGLE
+	r_item_use_kickback 10
+	r_item_use_elasticity 0.2
+	r_item_use_speed 2
+
+That is all it takes to classify and make a throwable item. But we'll immediately notice that once we've thrown the item, there is no marker for it until our invisible projectile comes to a halt. So we'll make a projectile effect to remedy this.
+
+**effects/dagger.cfg**
+
+	r_effect_flags 0 //we want this here to disable the dynamic light
+	r_effect_mdl hirato/dagger
+	r_effect_spin 0 50 4
+
+Now we simply make the dagger reference this effect by adding `r_item_use_projeffect dagger` onto the definition. Just use `r_additem player dagger 20` to give yourself a small stash to play with.
+
+
+	Weapons merchant here
+
 
 # Stage 7 - Monsters and intermap travel
 
