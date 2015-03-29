@@ -870,7 +870,7 @@ So for the most simple and straightforward fix, simply open up the two include s
 
 **food/drink include script**
 
-	r_local_set config shouldreplace 1
+	r_local_set config replace 1
 
 And those items should now disappear when used.
 
