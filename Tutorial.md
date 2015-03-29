@@ -903,6 +903,9 @@ In the unlikely scenario we would roll the most destructive crit, assuming a bas
 	r_item_description "It's a stabby thing"
 	r_item_icon "items/sword"
 	r_item_mdl "hirato/shortsword"
+	r_item_value 60
+	r_item_weight 3
+	r_item_category $cat_weapon
 
 	r_item_use_new_weapon // 0
 
@@ -942,6 +945,9 @@ But we can also use it to define throwable items, so for this section we will ma
 	r_item_description "It's a tiny stabby thing"
 	r_item_icon "items/dagger"
 	r_item_mdl "hirato/dagger"
+	r_item_value 20
+	r_item_weight 1
+	r_item_category $cat_weapon
 
 	r_item_recovery 1 //perfect odds of recovery
 
@@ -979,9 +985,54 @@ That is all it takes to classify and make a throwable item. But we'll immediatel
 
 Now we simply make the dagger reference this effect by adding `r_item_use_projeffect dagger` onto the definition. Just use `r_additem player dagger 20` to give yourself a small stash to play with.
 
+Let's also define a weapons merchant here, from who we can buy and sell these weapons. We'll define a container to hold the items, instead of just putting them onto the NPC.
 
-	Weapons merchant here
+**merchants/blacksmith.cfg**
 
+	r_merchant_currency money
+	r_merchant_setrate $cat_weapon 1.0 0.5
+
+**containers/blacksmith.cfg**
+
+	r_container_name "Blacksmith's inventory"
+	r_container_mdl "hirato/box/help"
+	r_container_lock 100
+	r_container_merchant blacksmith
+	r_container_faction player
+	r_container_script "blacksmith stash"
+
+**scripts/blacksmith stash.cfg**
+
+	include "scripts/default container"
+
+	if (r_refexists "blacksmith stash") [] [ r_setref "blacksmith stash" ]
+
+	r_script_signal "spawn" [
+		r_setref "blacksmith stash" self
+
+		r_additem self dagger 50
+		r_additem self shortsword 5
+		r_additem self money 400
+	]
+
+This is a pretty neat trick, and one you should take note of if you ever neat to have entities reference other entities. If you don't just want to keep track of only one, you can use `r_ref_push` to add more onto the reference. This is useful for tracking, for example, how many villagers are still alive in a specific town, for doing dialogue between multiple persons, or like this case, doing merchants with multiple/protected inventories.
+
+We haven't made a faction yet, but we're putting this under the player faction, everyone we've made up to this point would also be there.
+
+**critters/blacksmith.cfg**
+
+	r_char_name "Blacksmith"
+	r_char_script "blacksmith"
+	r_char_mdl "xonotic/gak"
+
+**scripts/blacksmith.cfg**
+
+	include "scripts/default critter"
+
+	r_script_node main [ result "Welcome" ] [
+		r_response "Let's trade" "" [r_trade "blacksmith stash"]
+		r_response "Goodbye"
+	]
 
 # Stage 7 - Monsters and intermap travel
 
