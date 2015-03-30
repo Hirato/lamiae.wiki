@@ -79,6 +79,7 @@ Each item has been annotated with its intended purpose.
 
 	- tutorial
 	|+ ammo             - For defining ammogroups as a collection of items, like arrows
+	|+ containers       - For defining containers with items and other things
 	|+ critters         - For NPCs and monsters
 	|+ cutscenes        - For the camera control aspect of cutscenes
 	|+ effects          - For particle effects on weapons/projectiles
@@ -199,8 +200,7 @@ Now that the crop itself is defined, we'll define a the harvestable item itself
 	r_trigger_name "Wheat"
 	r_trigger_script "harvestable plant"
 
-	r_trigger_mdl "ahab/plants1/bush1"
-	r_trigger_scale .3
+	r_trigger_mdl "rick/wheat"
 
 We set the plant's properties here. `config` is a special immutable reference that is defined during the configuration phase, this reference is explicitly meant to be used to setup local variables on the object. Here we set the value of `crop` to `wheat`, which the `harvestable plant` script will use to give the player several units of wheat.
 
@@ -280,8 +280,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_name "Grapevine"
 	r_trigger_script "harvestable plant"
 
-	r_trigger_mdl "ahab/plants1/bush1"
-	r_trigger_scale .3
+	r_trigger_mdl "rick/bilberry"
 
 **triggers/tomato.cfg**
 
@@ -290,8 +289,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_name "Tomato Bush"
 	r_trigger_script "harvestable plant"
 
-	r_trigger_mdl "ahab/plants1/bush1"
-	r_trigger_scale .3
+	r_trigger_mdl "rick/bilberry"
 
 **triggers/cabbage.cfg**
 
@@ -300,8 +298,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_name "Cabbage Head"
 	r_trigger_script "harvestable plant"
 
-	r_trigger_mdl "ahab/plants1/bush1"
-	r_trigger_scale .3
+	r_trigger_mdl "rick/oregano"
 
 **triggers/apple.cfg**
 
@@ -310,8 +307,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_name "Apple bush" // who said they grow on trees? ;)
 	r_trigger_script "harvestable plant"
 
-	r_trigger_mdl "ahab/plants1/bush1"
-	r_trigger_scale .3
+	r_trigger_mdl "rick/bilberry"
 
 **triggers/strawberry.cfg**
 
@@ -320,8 +316,7 @@ With the items defined, we now turn to the plants. They are pretty much equal co
 	r_trigger_name "Strawberry Bush" // who said thye grow on trees? ;)
 	r_trigger_script "harvestable plant"
 
-	r_trigger_mdl "ahab/plants1/bush1"
-	r_trigger_scale .3
+	r_trigger_mdl "rick/bilberry"
 
 And with the plants defined, let's populate the farms. remember to first spawn a `trigger` entity and then use `spawnname` to set it to any of the 6 crops above, or if you've defined any of your own, those too.
 
@@ -995,7 +990,7 @@ Let's also define a weapons merchant here, from who we can buy and sell these we
 **containers/blacksmith.cfg**
 
 	r_container_name "Blacksmith's inventory"
-	r_container_mdl "hirato/box/help"
+	r_container_mdl "ahab/trunk"
 	r_container_lock 100
 	r_container_merchant blacksmith
 	r_container_faction player
