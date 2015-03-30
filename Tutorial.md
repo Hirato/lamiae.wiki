@@ -730,6 +730,7 @@ By strict omission, the innkeeper currently only trades for food. Now we just ne
 	r_char_script innkeeper
 	r_char_mdl xonotic/ignis
 
+	r_char_faction village
 	r_char_merchant innkeeper
 
 And voila, the innkeeper will now trade food items with us. Except we have no means of brining up the trade dialogue at the moment. So let's now go back to the innkeeper's little script and change the dialogue options a little bit like so.
@@ -993,7 +994,7 @@ Let's also define a weapons merchant here, from who we can buy and sell these we
 	r_container_mdl "ahab/trunk"
 	r_container_lock 100
 	r_container_merchant blacksmith
-	r_container_faction player
+	r_container_faction village
 	r_container_script "blacksmith stash"
 
 **scripts/blacksmith stash.cfg**
@@ -1019,6 +1020,8 @@ We haven't made a faction yet, but we're putting this under the player faction, 
 	r_char_name "Blacksmith"
 	r_char_script "blacksmith"
 	r_char_mdl "xonotic/gak"
+
+	r_char_faction village
 
 **scripts/blacksmith.cfg**
 
