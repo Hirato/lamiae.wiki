@@ -17,6 +17,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 3. A CubeScript major mode for **Emacs** can be acquired from <https://github.com/rspeele/cubescript-mode>
 
 <div id="toc" />
+
 # Table of Contents
 * [Overview](#overview)
 	* [Comments](#comments)
@@ -39,6 +40,7 @@ A syntax highlighter is a really useful tool when writing code, and there are a 
 
 
 <div id="overview" />
+
 # An Overview of CubeScript
 
 The iteration of CubeScript shipped with Lamiae included a bytecode compiler, which grants is a great many additional features and enhanced flexibility, as well as a significant bonus to speed.
@@ -52,6 +54,7 @@ Just so we have a typical hello world sample...
 	echo Hello World!
 
 <div id="comments" />
+
 ## Comments
 
 The most important feature of any language is to know how to add empty statements that don't do anything.
@@ -62,6 +65,7 @@ With CubeScript that takes the form `//text here`, anything following two slashe
 	echo "This is not a comment."
 
 <div id="aliases" />
+
 ## Aliases
 
 Aliases are essentially user defined variables and macros. These store intermediaries. While all CubeScript idents have a stack, aliases are the only type whose stack is pushed and popped during use.
@@ -97,6 +101,7 @@ Anything except a number can be set to an alias, so you could set the most crazy
 This alias's name contains new lines and whitespace and is completely legal within CubeScript, it will be read as `my^n^talias^n^t^t`. See the [Strings](#strings) section for move information of what that means.
 
 <div id="lookups" />
+
 ### Lookups
 
 There are two ways to do look ups, the first is through the use of the `$` character, and the second through the use of the `@` character. The `@` character has rather complex and intricate rules, you may be better off familiarising yourself with the other aspects of CubeScript ([Blocks](#blocks) especially) before trying to familiarise yourself with that.
@@ -177,6 +182,7 @@ This is incidentally why macro use is often surrounded by a `[]` block, to avoid
 `do` is a command which executes what is given, verbatim. In this case it is used to give this snippet enough nesting to work.
 
 <div id="commands" />
+
 ## Commands/Operators
 
 With the exception of the infix `=` operator used to declare aliases, everything in CubeScript is a command and is called as such. Even operators like `+` or `-` are commands, alternatively it can be said that they are *prefix operators*. We have already mentioned and used several commands up above, like `echo`, `alias` and `do`. Essentially everything takes the following form.
@@ -290,6 +296,7 @@ Nearly all built in commands take up to 8 or so arguments, some can take a varia
 Now that you know the basics of executing commands, you can find a list of generic CubeScript commands in the [[Command Reference]]. Also consult the [[Scripting]] page for the RPG subsystem's.
 
 <div id="iteration" />
+
 ## Iteration
 
 Loops are available through several commands. As CubeScript has some of its roots from Lisp, it lends itself to iteration through recursion without these commands.
@@ -406,6 +413,7 @@ Let's try a simple example. We will print the names of each and every map availa
 	]
 
 <div id="branching" />
+
 ## Branching
 
 The first and most commonly used branching operation in CubeScript is `if`. This command takes 3 arguments, the truth value, and what it does it true, and when false. The first first value looks for a non-zero number. Note strings are generally considered true, unless the string is empty. Otherwise if the string can be converted to a number, that value is used to determine truth.
@@ -461,6 +469,7 @@ The third most commonly used is the `cond` statement. It takes two pairs of scri
 	]
 
 <div id="lazy-eval" />
+
 ### Lazy Evaluation (Advanced)
 You can find more background about how this works in the [Blocks](#blocks) section further below.
 
@@ -505,6 +514,7 @@ To do this, we'd write it as follows, with the initialisation of the variable in
 Of course, you can also mix the two forms if you needed to have something always get executed. Also note that lazy evaluation is best used in cases were additional conditions require the previous ones to have passed (or failed as the case may be).
 
 <div id="bypass-word" />
+
 ### Getting Past The Word Limit (Advanced)
 
 The word limit of 25 can be pretty suffocating. But there are always of getting around it. You should note that reaching this limit is bad form, and is a sign that you should probably rethink your code.
@@ -596,6 +606,7 @@ You can even create a table of condition/body pairs, and execute these by passin
 	parser mytable 10
 
 <div id="strings" />
+
 ## Strings
 
 Strings are basically just a collection of characters, and always surrounded by `""` characters when whitespace is involved. Strings are a special context as it literally reads text verbatim until the terminating `"` character. A newline also terminates the string context. Unlike Bash and other shell languages, which can have substitutions in string literals, CubeScript does not support such a feature, strings are WYSIWYG, with the exception of escaped characters...
@@ -703,6 +714,7 @@ Works exactly like its C counterpart, returns the length of a given string.
 	echo (substr $str 5 (strlen "Some String"))
 
 <div id="blocks" />
+
 ## Blocks
 
 There are two types of blocks in CubeScript, ones denoted by `[]` and ones denoted by `()`. We'll start with the specifics of the latter as the basics are easier to understand.
@@ -799,6 +811,7 @@ The final feature of the `[]` blocks is also one of its more useful ones. There 
 	echo $myalias
 
 <div id="lists" />
+
 ## List management
 
 Lists are CubeScript's innate means of storing collections of elements. As you can store even additional lists in the list, recursing as deep as you wish, it's quite accurate to compare these to the lists in LISP. The basic form of a list is an alias with one or more elements in it. Yes, even `a = 5` is a list of one element, and `b = "this is totally a string"` a list of 5 elements.
@@ -1000,5 +1013,6 @@ The command takes 4 arguments, like so `sortlist $list left right [body]`. left 
 Congrats, you now have a left-leaning pyramid and know all the basics of handling lists in CubeScript!
 
 <div id="prototypes" />
+
 # Reading command prototypes
 As the documentation is woefully incomplete, you may be required to consult the actual source code from time to time. This little section is here to help you read and understand the command prototypes scattered throughout the code.

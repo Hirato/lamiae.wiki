@@ -37,6 +37,7 @@ As they are technically not part of game configuration, consult [[Cutscenes]] if
 ***
 
 <div id="base" />
+
 # Base
 
 The base configuration file is a file of the same name as the game's directory, ie
@@ -45,6 +46,7 @@ The base configuration file is a file of the same name as the game's directory, 
 	games/%GAME%/       <-- This is where your game lives.
 
 <div id="game-conf" />
+
 ## Game Configuration File
 The game configuration file is located inside the `games` subdirectory, Lamiae scans this directory to look for .cfg files, these files are used to generate the list of available games, so in essence, this file is required to allow Lamiae to acknowledge the existence of your game.
 
@@ -73,6 +75,7 @@ Defines the version of your game, you should increment this as you add additiona
 Defines the last version of your game in which savegames are considered compatible. If the gameversion of the game inside the savegame file is older than game version, a series of `import #` signals are sent out to update it to the latest version.
 
 <div id="notes" />
+
 # Important Notes
 Several of the items below refer to various types and flags, the enumerations are reproduced in full inside `data/rpg/enums.cfg`, and are also presented here for convenience. Those provided in the file are mostly guaranteed to be up-to-date, and you should make a conscientious effort to use them to avoid using unmanageable magic numbers.
 
@@ -106,6 +109,7 @@ As for commands, these take parameters, the commands will be annotated with the 
 For those that specify a lower case string as a limit, the respectively named static is used as the limiter
 
 <div id="statics" />
+
 # Statics
 Statics are loaded once and the data stored in memory. Unlike the dynamics, their existence can be easily and quickly validated. The files can be freely named, but must have a `.cfg` extension. Not having the extension will cause the file to be silently ignored, desiable if you have text documents and things in here.
 
@@ -118,12 +122,14 @@ Some validation is also done, if failing it crashes Lamiae, report a bug.
 **NOTE:** The categories of the statics below are sorted in the order in which they are evaluated.
 
 <div id="globals" />
+
 ## Globals
 These are defined in `games/%GAME%/variables.cfg` using `r_global_new`.
 
 See [[Scripting]] for more information on global variables.
 
 <div id="tips" />
+
 ## Tips
 These are defined in `games/%GAME%/tips.cfg`
 
@@ -137,6 +143,7 @@ If you do not want regular tips, simply leave this file empty for your game.
 		- Registers the given string as is to display a new tip.
 
 <div id="categories" />
+
 ## Categories
 These are defined in `games/%GAME%/categories.cfg`.
 
@@ -149,6 +156,7 @@ Also take heed, you will want to alias the registered categories lest your files
 		- Returns the category's name for the given index.
 
 <div id="merchant" />
+
 ## Merchant
 These are defined in `games/%GAME%/merchants/`.
 
@@ -173,6 +181,7 @@ If for example, we have set rates in which a merchant buys for 0.6 and sells for
 		- raises selling prices up to this fraction based on diplomacy skill
 
 <div id="scripts" />
+
 ## Scripts
 These are defined in `games/%GAME%/scripts/`.
 
@@ -187,6 +196,7 @@ For more details on both subsystems, see [[Scripting]]
 		- These two define the script to execute when a signal is received, the first overrides, and the second adds an auxiliary script.
 
 <div id="effects" />
+
 ## Particle Effects
 These are defined in `games/%GAME%/effects/`.
 
@@ -253,6 +263,7 @@ These should not be used as a particle in these contexts, period.
 
 
 <div id="statuses" />
+
 ## Status Effect Groups
 These are defined in `games/%GAME%/statuses/`.
 
@@ -339,6 +350,7 @@ The following are valid generic types, invalid types are not reproduced here, bu
 	STATUS_INVIS
 
 <div id="ammo" />
+
 ## Ammo types
 These are defined in `games/%GAME%/ammo/`.
 
@@ -354,6 +366,7 @@ Ammotypes define a group of items that are classified as a single item type, for
 	r_ammo_name [STRING]
 
 <div id="factions" />
+
 ## Factions
 These are defined in `games/%GAME%/factions/`.
 
@@ -371,6 +384,7 @@ There are helper utilities defined in `data/rpg/utilities.cfg` which making inte
 		- defines the default friendliness to other factions
 
 <div id="mapscripts" />
+
 ## Mapscripts
 These are defined in `games/%GAME%/mapscripts/`.
 
@@ -382,6 +396,7 @@ For more information about signals, consult [[Scripting]] for further details.
 	r_mapscript_signal_append signal[s] script[e]
 
 <div id="recipes" />
+
 ## Recipes
 These are defined in `games/%GAME%/recipes/`.
 
@@ -424,14 +439,17 @@ The following flags are available. Do note that only the `RECIPE_KNOWN` flag is 
 
 
 <div id="player" />
+
 ## Player
 The statistics of the player are defined in `games/%GAME%/player.cfg`. For details on configuring the player, see [Critters](#critters) in the dynamics section below.
 
 <div id="dynamics" />
+
 # Dynamics
 The dynamics are effectively dynamic templates for the creatures they spawn. They are not cached, holes are therefore tolerated in the sequence. If a hole is encountered, an error is printed and the object is initialised using the default values.
 
 <div id="items" />
+
 ## items
 These are defined in `games/%GAME%/items/`.
 
@@ -462,6 +480,7 @@ The following flags are available, do note that they're only partially supported
 	ITEM_STOLEN  - Identifies the item as being obviously stolen.
 
 <div id="uses" />
+
 ### Uses
 You are required to invoke `r_item_use_new_*` above before you can interact with these commands and slots; to do otherwise is to modify that which isn't available.
 
@@ -570,6 +589,7 @@ The following flags are available to manipulate projectile behaviour.
 	T_CONE    - hits everything inside a cone
 
 <div id="critters" />
+
 ## Critters
 These are defined in `games/%GAME%/critters/`.
 
@@ -683,6 +703,7 @@ These are defined in `games/%GAME%/critters/`.
 	r_char_base_delta_manaregen [FLOATRO]
 
 <div id="obstacles" />
+
 ## Obstacles
 These are defined in `games/%GAME%/obstacles`.
 
@@ -697,6 +718,7 @@ The following flags are available for object types.
 	OBS_STATIONARY - Prevents the obstacle from being pushable by the player.
 
 <div id="containers" />
+
 ## Containers
 These are defined in `games/%GAME%/containers/`.
 
@@ -710,6 +732,7 @@ These are defined in `games/%GAME%/containers/`.
 	r_container_magelock [INT][0...100]
 
 <div id="platforms" />
+
 ## Platforms
 These are defined in `games/%GAME%/platforms/`.
 
@@ -732,6 +755,7 @@ The following flags are available for platforms.
 
 
 <div id="triggers" />
+
 ## Triggers
 These are defined in `games/%GAME%/triggers/`.
 
