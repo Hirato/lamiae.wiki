@@ -1,4 +1,4 @@
-﻿This is a small tutorial to run you through the basic process of using Lamiae and getting up to snuff. The complete product is avvailable in the lamiae repository under `games/default`.
+﻿This is a small tutorial to run you through the basic process of using Lamiae and getting up to snuff. The complete product is available in the lamiae repository under `games/default`.
 
 We would strongly advise that you take a few moments to grab a decent text editor before proceeding, at the very least it should feature split views and allow you to easily manage hundreds of text files, some of which have identical names.
 
