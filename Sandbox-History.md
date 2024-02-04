@@ -5,7 +5,7 @@ As its history is tied deeply with Cube 2 and other related projects, particular
 The Cube 2 Sauerbraten community was quite closely knit, but also rather incestuous in how it shared code and inspired others.  
 
 
-= 2007
+# 2007
 
 **Important releases**
 
@@ -20,7 +20,7 @@ Sauerbraten christens the Assassin Edition at Dec-24
 
 Calimer (Michael Tomaino) begins the Sandbox project and releases the earliest revisions.
 
-= 2008
+# 2008
 
 **Important releases**
 
@@ -55,7 +55,7 @@ This project would attract Hirato's interest Sep-20, and even Calimer's and Eihr
 Interest had faded around Christmas, due to the game being left in a prolonged broken state.
 
 
-= 2009
+# 2009
 
 **Important releases**
 
@@ -85,7 +85,7 @@ This iteration of the RPG retained compatibility with many Eisenstern era ideas,
 The RPG Debuted with Sandbox 2.4.
 
 
-== Eisenstern post-mortem
+## Eisenstern post-mortem
 
 Eisenstern rebirth was a case of too many cooks spoiling the broth; everyone treading on eachother's toes.  
 There were numerous coder type people, including Hirato, that would change things, break things, and then not fix things.  
@@ -97,7 +97,7 @@ Someone like this would also need to be able to delegate work so that stepping o
 Such workflows are also much easier to do with GIT, as any git host, such as github encourages that exact workflow.
 
 
-= 2010
+# 2010
 
 **Important releases**
 
@@ -120,7 +120,7 @@ This preview requires users to manually compile with `-DNEWUI`.
 Including one that would kick players from multiplayer if jumping.  
 
 
-= 2011
+# 2011
 
 **Important releases**
 
@@ -128,7 +128,7 @@ Sandbox 2.7 was released Oct-5
 
 
 
-= 2012
+# 2012
 
 **Important releases**
 
@@ -149,7 +149,7 @@ Hirato forks lamiae, retaining only the RPG and DFSG compliant assets, borrowing
 Hirato continues to push upstream changes from tesseract and independent RPG developments into Sandbox.
 
 
-= 2013
+# 2013
 
 **Important releases**
 
@@ -160,7 +160,7 @@ Late August, the SVN Repository was removed by dreamhost.
 This unceremoniously ended the project.
 
 
-= 2014
+# 2014
 
 **Important releases**
 
@@ -168,12 +168,12 @@ This unceremoniously ended the project.
 
 
 
-= 2017
+# 2017
 
 Hirato uploads the source code he retained to [github](https://github.com/Hirato/sandbox-svn-archive/).  
 Unfortunately he doesn't have access to the SVN repository and therefor could not preserve the history.  
 
-= 2024
+# 2024
 
 Calimer opens a [discord](https://sandboxgamemaker.com/discord) and invites many veterans from sandbox to hangout and chat.  
 Many show an interest in making a Sandbox 2  
@@ -181,7 +181,7 @@ Many show an interest in making a Sandbox 2
 *To be continued...?*
 
 
-= TODO 
+# TODO 
 
 * other game modes, FPS, SSP, KRS, MOVIE
 * further tie ins with other Cube 2 projects
