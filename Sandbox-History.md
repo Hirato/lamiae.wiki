@@ -12,11 +12,11 @@ The Cube 2 Sauerbraten community was quite closely knit, but also rather incestu
 Sandbox 1.1 was released Jun-29  
 Sandbox 1.2 was released Oct-7  
 Bloodfrontier Alpha 1 was released Sep-20 by Acord (Anthony Coord)  
-quin (Quinton Reeves) decides to abandon Sauermod in favour of furthering development of Bloodfrontier.  
 Sauerbraten christens the Spring Edition at Apr-15  
 Sauerbraten christens the Summer Edition at Aug-29  
 Sauerbraten christens the Assassin Edition at Dec-24  
 
+quin (Quinton Reeves) decides to abandon Sauermod in favour of furthering development of [Bloodfrontier](http://cubeengine.com/forum.php?action=display_thread&thread_id=1549&start=31).  
 
 Calimer (Michael Tomaino) begins the Sandbox project and releases the earliest revisions.
 
@@ -26,10 +26,12 @@ Calimer (Michael Tomaino) begins the Sandbox project and releases the earliest r
 
 Sandbox 2.0 was released Feb-6  
 Sandbox 2.1 was released Mar-7  
+SandboxLite forked Mar-12
 Sandbox 2.2 was released Jun-29  
 Sandbox 2.2.3 was released Sep-20  
 Interest is rekindled in Eisenstern circa Aug-9  
 Sauerbraten transitions to SVN Nov-23
+Moviecube is spotted in the wild
 
 
 Calimer was discussing his project on the Sauerbraten IRC channel, where he attracted the attention of Hirato (Kevin Meyer).  
@@ -52,7 +54,24 @@ Eisenstern was eventually restored to the Sauerbraten codebase following interve
 
 Cube2 Community member Nerdfencer would spearhead the ill-fated [Eisenstern Rebirth](https://sourceforge.net/p/eisenstern) project.  
 This project would attract Hirato's interest Sep-20, and even Calimer's and Eihrul's for a time.  
-Interest had faded around Christmas, due to the game being left in a prolonged broken state.
+Interest had faded around Christmas, due to the game being left in a prolonged broken state.  
+The experience sours Hirato's view of the Eisenstern code.
+
+We also begin to experiment with localising the project, so it's more accessible to other European centric languages.
+
+Moviecube was spotted in the wild, and its developer, one offt_tools, was friendly with us.  
+offt_tools is a DJ, and had made a spinoff to produce machinima to display at his live shows.  
+We had merged moviecube into Sandbox to try and get him included as a developer in Sandbox.  
+
+
+Sandbox had also begun to be packaged for [Debian](https://debian.org) and later [Ubuntu](https://ubuntu.org).  
+Due to Sandbox not being [DFSG compliant](https://www.debian.org/social_contract#guidelines), the Debian maintainer had packaged our release in a way that was identical to their method for the flash plugin.  
+For the uninitiated, this means the Debian package was a shim that downloaded the flashplugin from adobe, verified the download, then installed it.  
+Specifically they took issue with some of our content, because we had resources that were a) not allowed to be used outside of Sandbox (e.g. robochimp model), b) mandated the No-Derivatives clause of the [Creative Commons licenses](https://creativecommons.org/) (e.g. some texture assets), c) mandated the Non-Commercial clause of the Creative Commons licenses (e.g. music we had sourced from [newgrounds](https://www.newgrounds.com/audio), which was all CC-BY-NC-SA)  
+
+Either way, we had been convinced to attempt DFSG compliance.  
+Calimer had made a branch called 'sandboxlite' that stripped all the offending content, leaving a rather barebones experience.  
+Calimer then proceeded to email various sources to get permission for 'commercial use' to satisfy the DFSG requirements.
 
 
 # 2009
@@ -61,7 +80,7 @@ Interest had faded around Christmas, due to the game being left in a prolonged b
 
 Sandbox 2.3 was released Jan-6  
 Master Chef Ogro was released as a standalone game On Apr-22  
-Eisenstern Rebirth rekindles on May-28
+Eisenstern Rebirth rekindles on May-28  
 Sandbox 2.4 was released Oct-9  
 
 Early in the year, we received a new UI system as a code donation from Neal__
@@ -84,6 +103,8 @@ Eisenstern Rebirth would again die, this time on July 18th.
 This iteration of the RPG retained compatibility with many Eisenstern era ideas, such as using global spawn_ aliases.  
 The RPG Debuted with Sandbox 2.4.
 
+Our attempt at localisation was removed with 2.4, making Sandbox a strictly English only affair.
+
 
 ## Eisenstern post-mortem
 
@@ -97,21 +118,75 @@ Someone like this would also need to be able to delegate work so that stepping o
 Such workflows are also much easier to do with GIT, as any git host, such as github encourages that exact workflow.
 
 
+## Localisation post-mortem
+
+Our attempt to localise the game was extremely naive.  
+We had split internal strings into fragments and glued them all together. These were exposed as variables.  
+And we had split the menus and other such things into language specific folders.  
+
+While not a bad structure, this came with 3 significant flaws:  
+
+1. Localisations cannot change the order of parameters
+1. Menus and any binding that produced text had to be redone,  
+this required localisers to actually understand the scripting language to parse the content
+1. Things got horribly out of sync  
+Fixing bugs required changing the corresponding line in every language specific copy of the menu.  
+Similarly, making any fixes or enhancements would often cause some translations to be thrown away.
+
+The flaws were determined to not be worth the marginal benefit, and so localisation support was removed.  
+A replacement system was never developed.
+
+
+If you wish to localise your projects, consider an approach that makes use of either resource files, or something that resembles it.  
+The GetText `.po` files are an example of such.  
+The `.resx` files unique to Microsoft's toolchain is another.  
+But you may want to consider an approach that isn't deeply tied to the compilation chain.  
+You can also roll your own to complement a compilation based one in the engine.  
+All you need are KeyValuePairs with an optional comment to provide some context for the translator.  
+
+
+## DFSG post-mortem
+
+Honestly, attempting for compliance was a mistake.  
+A lot of artists do not like their efforts being commercialised.  
+Of those that used Creative Commons licenses, many of them released their works either under CC-BY-NC-SA, or the more restrictive CC-BY-NC-ND variant.  
+It left us unable to use a lot of really good free artwork that was available; including models, sound effects, textures, and music.  
+This significant crippled the project, as we would not let in anything new under those terms, even as we lagged to clean up our existing material.
+
+We would make a renewed effort around 2.7.1, removing many art assets (this left many maps with missing texture errors to this day).  
+We would also remove the newgrounds sourced music.  
+These songs had all carried a vibe and atmosphere, with the majority having inspired most of the maps they were paired with.  
+The music was replaced by a community contribution, and by calimer's request, [Wesnoth's](https://wesnoth.org) Travelling Minstrels, but edited to remove long periods of silence.
+
+
+Conversely, an open source game engine being DFSG compliant is a massive plus.  
+It allows a group to take your engine and immediately set about making their dream game.  
+Without that, they would first have to audit all of the assets to find out what they can use, and junk the rest.  
+Due to clashing art styles and quality differences, they may however wish to junk the assets anyway to make their own, but I digress.
+
+In hindsight, we should've attempted what I had done in Lamiae:  
+Split the package into a Core that is just the engine, the commercially compatible assets, and a demo/tutorial.  
+And a Community Pack that contains community made games, maps, and any assets that don't meet the DFSG criteria.  
+
+
 # 2010
 
 **Important releases**
 
 MCO 2.0 was released Jan-2  
 Sandbox 2.5 was released Jan-16  
+Redeclipse was forked from bloodfrontier on Jun-2
 Sandbox 2.6 was released Oct-2  
 Sandbox 2.6.1 was released Nov-7  
 
+
 Hirato massively sours on everything Eisenstern related, and deletes the RPG during Sandbox 2.6's development due to irreconcilable code quality issues.  
-These issues would render it impossible to have a proper dynamic scripting language, and even essential features like 'saved games'.  
 All of these issues can be seen within the 2.5 release.  
+These issues would render it impossible to have a proper dynamic scripting language, and even essential features like 'saved games'.  
 Hirato begins anew, but with an extremely rigid design that is in every conceivable way, an Anti-Eisenstern.  
 This redesign would debut in an early state with 2.6.0.  
-This exact system is an extremely early precursor for Lamiae today.
+This exact system is an extremely early precursor for Lamiae today.  
+
 
 Graphitemaster (Dale Weiler) rekindled interest in New UI, and we would successfully publish a preview in 2.6.1 after significant bugfixes.  
 This preview requires users to manually compile with `-DNEWUI`. 
@@ -145,7 +220,7 @@ This classic branch received only bug fixes, which culminated in 2.8.1 and 2.8.2
 2.8.0 was also a massive release, as it was the first where we had removed all semblance of the original cube2 UI (known as 3dgui), and fully transitioned to NUI.
 
 Hirato wants to further develop the RPG as a PG-13 project, without the G-8 constraints of Sandbox.  
-Hirato forks lamiae, retaining only the RPG and DFSG compliant assets, borrowing from  [Xonotic](xonotic.org) where not.  
+Hirato forks lamiae, retaining only the RPG and DFSG compliant assets, borrowing from  [Xonotic](https://xonotic.org) where not.  
 Hirato continues to push upstream changes from tesseract and independent RPG developments into Sandbox.
 
 
@@ -156,16 +231,16 @@ Hirato continues to push upstream changes from tesseract and independent RPG dev
 Sandbox 2.8.2 was released Jan-19, with a split 'water wars' version for a full featured FPS.
 
 
-Late August, the SVN Repository was removed by dreamhost.
-This unceremoniously ended the project.
-
-
 # 2014
 
 **Important releases**
 
 2.8.2 was uploaded to moddb
 
+
+Feb-21 Calimer makes commit 4150 to the SVN  
+This is the last commit that is ever made before the SVN Repository was removed by dreamhost.  
+This unceremoniously ended the project.
 
 
 # 2017
@@ -184,4 +259,3 @@ Many show an interest in making a Sandbox 2
 # TODO 
 
 * other game modes, FPS, SSP, KRS, MOVIE
-* further tie ins with other Cube 2 projects
